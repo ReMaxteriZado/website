@@ -10,9 +10,9 @@ const messages = {
       about: 'Sobre mí',
       knowledge: 'Mis conocimientos',
       experience: 'Experiencia',
-      login: 'Iniciar sesión',
-      dashboard: 'Panel',
       toggleTheme: 'Cambiar tema',
+      scrollLeft: 'Desplazar menú a la izquierda',
+      scrollRight: 'Desplazar menú a la derecha',
     },
     header: {
       words: ['FRONTEND', 'DEVELOPER'],
@@ -98,12 +98,6 @@ const messages = {
           'Cursor personalizado que sigue el movimiento del ratón y cambia su apariencia al pasar sobre elementos concretos.',
       },
     },
-    login: {
-      title: 'Iniciar sesión',
-      email: 'Correo electrónico',
-      password: 'Contraseña',
-      submit: 'Iniciar sesión',
-    },
   },
   en: {
     nav: {
@@ -111,9 +105,9 @@ const messages = {
       about: 'About me',
       knowledge: 'My knowledge',
       experience: 'Experience',
-      login: 'Login',
-      dashboard: 'Dashboard',
       toggleTheme: 'Toggle theme',
+      scrollLeft: 'Scroll menu left',
+      scrollRight: 'Scroll menu right',
     },
     header: {
       words: ['FRONTEND', 'DEVELOPER'],
@@ -198,12 +192,6 @@ const messages = {
         followCursor:
           'A custom cursor that follows mouse movement and changes its appearance when hovering over specific elements.',
       },
-    },
-    login: {
-      title: 'Login',
-      email: 'Email',
-      password: 'Password',
-      submit: 'Log in',
     },
   },
 }

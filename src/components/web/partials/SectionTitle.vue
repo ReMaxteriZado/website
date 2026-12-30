@@ -46,9 +46,11 @@ defineProps({
     font-weight: bold;
     line-height: 1.1;
     color: var(--p-text-color);
+    min-width: 0;
+    overflow-wrap: break-word;
 
     @media (max-width: calc($sm - 1px)) {
-      font-size: 2.5rem;
+      font-size: clamp(1.9rem, 8.5vw, 2.5rem);
     }
   }
 }

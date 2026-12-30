@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, watch } from 'vue'
+import { watch } from 'vue'
 import { useStore } from 'vuex'
 
 import NavbarComponent from '@/components/web/partials/NavbarComponent.vue'
@@ -14,10 +14,6 @@ import MyGithub from '@/components/web/home/MyGithub.vue'
 import Footer from '@/components/web/home/Footer.vue'
 
 const store = useStore()
-
-onMounted(() => {
-  store.dispatch('getUser')
-})
 
 watch(
   () => store.state.loaded,
@@ -53,4 +49,9 @@ watch(
   </main>
 </template>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+main {
+  width: 100%;
+  overflow-x: clip;
+}
+</style>

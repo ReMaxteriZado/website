@@ -1,5 +1,3 @@
-@use 'forms';
-
 :root {
   --section-alt-bg: var(--p-surface-100, #f1f5f9);
 }
@@ -25,6 +23,12 @@
 
 * {
   cursor: none;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {

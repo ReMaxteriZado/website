@@ -98,6 +98,10 @@ function changeLocale(locale) {
     background-color 0.3s ease,
     border-color 0.3s ease;
 
+  @media (max-width: calc($lg - 1px)) {
+    padding: 2rem 0 calc(6.5rem + env(safe-area-inset-bottom, 0px)) 0;
+  }
+
   .footer-container {
     display: flex;
     justify-content: space-between;

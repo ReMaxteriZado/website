@@ -8,44 +8,69 @@ const words = computed(() => tm('header.words'))
 </script>
 
 <template>
-  <div class="words-containter">
-    <template v-for="(word, index) in words" :key="index">
-      <div class="word">{{ word }}</div>
-    </template>
+  <div class="words-container">
+    <div class="words-wrapper">
+      <template v-for="(word, index) in words" :key="index">
+        <div class="word">{{ word }}</div>
+      </template>
+    </div>
     <GoLinkedin />
   </div>
 </template>
 
 <style lang="scss" scoped>
-.words-containter {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-90deg);
+.words-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  width: 100%;
   z-index: $touchable-words-z-index;
   text-shadow: 0px 0px 12px rgba(0, 0, 0, 0.2);
 
+  .words-wrapper {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .word {
-    font-size: 6rem;
+    font-size: 5rem;
     font-weight: 700;
+    line-height: 1.05;
     color: white;
+  }
+
+  :deep(.linkedin-element) {
+    margin-bottom: 0 !important;
   }
 }
 
-@media (max-width: $md) {
-  .words-containter {
+@media (min-width: $md) and (max-width: calc($lg - 1px)) {
+  .words-container {
     .word {
-      font-size: 5rem;
+      font-size: 6rem;
     }
   }
 }
 
 @media (min-width: $lg) {
-  .words-containter {
-    transform: translate(-50%, -50%);
+  .words-container {
+    align-items: flex-start;
+    gap: 1.5rem;
+
+    .words-wrapper {
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
 
     .word {
-      font-size: 6rem;
+      font-size: clamp(5.5rem, 11vw, 9.5rem);
+      line-height: 1.05;
     }
   }
 }

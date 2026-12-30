@@ -247,6 +247,15 @@ onUnmounted(() => {
 <style lang="scss" scoped>
 .experience {
   padding: 15rem 0 25rem 0;
+  overflow-x: clip;
+
+  @media (max-width: calc($xl - 1px)), (pointer: coarse) {
+    padding: 7rem 0 12rem 0;
+  }
+
+  @media (max-width: calc($lg - 1px)) {
+    padding: 4.5rem 0 16rem 0;
+  }
 
   .title-wrapper {
     position: relative;
@@ -257,6 +266,10 @@ onUnmounted(() => {
       font-weight: bold;
       z-index: 1;
       transition: color var(--title-animation-duration) ease-out;
+
+      @media (max-width: calc($sm - 1px)) {
+        font-size: 2.5rem;
+      }
 
       &.white {
         color: white;
@@ -313,6 +326,14 @@ onUnmounted(() => {
     position: relative;
     width: 100%;
 
+    @media (max-width: calc($xl - 1px)), (pointer: coarse) {
+      margin-top: 6rem;
+    }
+
+    @media (max-width: calc($lg - 1px)) {
+      margin-top: 4.5rem;
+    }
+
     .timeline-line {
       position: absolute;
       top: 50%;
@@ -335,6 +356,20 @@ onUnmounted(() => {
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
+
+        @media (max-width: calc($lg - 1px)) {
+          display: none;
+
+          &:nth-child(6n + 1),
+          &[data-company] {
+            display: block;
+          }
+
+          &[data-company] .timeline-months-line {
+            height: 1.75rem;
+            opacity: 0.85;
+          }
+        }
 
         .timeline-months-line {
           position: absolute;
@@ -369,12 +404,24 @@ onUnmounted(() => {
             color: $secondary;
             bottom: calc(100% + 0.75rem);
             transition: background-color 0.3s ease;
+
+            @media (max-width: calc($sm - 1px)) {
+              font-size: 0.7rem;
+              padding: 0.2rem 0.3rem;
+            }
           }
 
           &.timeline-labels-company {
             color: white;
             background-color: $secondary;
             top: 2.5rem;
+
+            @media (max-width: calc($lg - 1px)) {
+              writing-mode: vertical-rl;
+              text-orientation: mixed;
+              padding: 0.5rem 0.25rem;
+              top: 2rem;
+            }
           }
         }
       }

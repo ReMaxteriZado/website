@@ -101,7 +101,7 @@ $rotating-size: 15px;
 
 .scroll-down {
   position: absolute;
-  top: 100%;
+  top: 100vh;
   right: 4rem;
   transform: translateY(-50%);
   border-radius: 100%;
@@ -146,8 +146,8 @@ $rotating-size: 15px;
     }
   }
 
-  @media (max-width: $md) {
-    top: 50%;
+  @media (max-width: calc($lg - 1px)) {
+    top: 50vh;
     right: 50%;
     transform: translate(50%, -50%);
     z-index: $scroll-down-z-index;

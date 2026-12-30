@@ -90,7 +90,7 @@ onMounted(() => {
           </div>
           <div class="grid">
             <template v-for="(code, codeIndex) in component.codes" :key="codeIndex">
-              <div :class="[code.columnWidth ? code.columnWidth : `col-12 md:col-6`]">
+              <div :class="[code.columnWidth ? code.columnWidth : `col-12 lg:col-6`]">
                 <div class="code" :class="{ 'is-minimized': code.isMinimized }">
                   <div class="flex align-items-center justify-content-between">
                     <div class="actions">
@@ -122,15 +122,36 @@ onMounted(() => {
   display: flex;
   align-items: center;
   flex-direction: column;
+  overflow-x: clip;
+
+  @media (max-width: calc($xl - 1px)), (pointer: coarse) {
+    padding: 6rem 0;
+  }
+
+  @media (max-width: calc($lg - 1px)) {
+    padding: 4.5rem 0;
+
+    .container {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+  }
 
   .github-logo {
     width: 7.5rem;
     height: 7.5rem;
     transition: filter 0.3s ease;
+
+    @media (max-width: calc($lg - 1px)) {
+      width: 5.5rem;
+      height: 5.5rem;
+    }
   }
 
   .codes-container {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
 
     .code-block {
       background-color: var(--p-surface-50, #f8fafc);
@@ -139,10 +160,16 @@ onMounted(() => {
       padding: 1.75rem;
       display: flex;
       flex-direction: column;
+      max-width: 100%;
+      overflow: hidden;
       transition:
         border-color 0.25s ease,
         transform 0.25s ease,
         background-color 0.25s ease;
+
+      @media (max-width: calc($lg - 1px)) {
+        padding: 0.85rem;
+      }
 
       &:hover {
         border-color: color-mix(in srgb, $primary 45%, transparent);
@@ -155,6 +182,14 @@ onMounted(() => {
         justify-content: space-between;
         gap: 1rem;
         margin-bottom: 1.25rem;
+
+        @media (max-width: calc($lg - 1px)) {
+          margin-bottom: 0.85rem;
+        }
+      }
+
+      .code-block-heading {
+        min-width: 0;
       }
 
       .code-block-title {
@@ -163,6 +198,11 @@ onMounted(() => {
         font-weight: 600;
         line-height: 1.3;
         color: var(--p-text-color);
+        overflow-wrap: anywhere;
+
+        @media (max-width: calc($sm - 1px)) {
+          font-size: 1.1rem;
+        }
       }
 
       .code-block-description {
@@ -170,6 +210,10 @@ onMounted(() => {
         font-size: 0.925rem;
         line-height: 1.65;
         color: var(--p-text-muted-color, #6b7280);
+
+        @media (max-width: calc($lg - 1px)) {
+          font-size: 0.875rem;
+        }
       }
 
       .title-actions {
@@ -183,6 +227,12 @@ onMounted(() => {
       padding: 1rem;
       border-radius: 0.5rem;
       overflow: hidden;
+      min-width: 0;
+      max-width: 100%;
+
+      @media (max-width: calc($lg - 1px)) {
+        padding: 0.6rem;
+      }
 
       .actions {
         display: flex;
@@ -215,8 +265,17 @@ onMounted(() => {
         margin: 0;
         margin-top: 1rem;
 
+        @media (max-width: calc($lg - 1px)) {
+          margin-top: 0.6rem;
+        }
+
         code {
           height: 20rem;
+
+          @media (max-width: calc($lg - 1px)) {
+            padding: 0.65rem;
+            font-size: 0.8rem;
+          }
         }
       }
 

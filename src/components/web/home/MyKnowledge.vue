@@ -113,8 +113,20 @@ function openReadMore(skill) {
 .my-knowledge {
   padding: 10rem 0;
 
+  @media (max-width: calc($xl - 1px)), (pointer: coarse) {
+    padding: 6rem 0;
+  }
+
+  @media (max-width: calc($lg - 1px)) {
+    padding: 4.5rem 0;
+  }
+
   .knowledge-header {
     margin-bottom: 3rem;
+
+    @media (max-width: calc($lg - 1px)) {
+      margin-bottom: 2rem;
+    }
 
     .header-text {
       max-width: 44rem;
@@ -124,6 +136,10 @@ function openReadMore(skill) {
         font-size: 1.5rem;
         line-height: 1.65;
         color: var(--p-text-muted-color, #9ca3af);
+
+        @media (max-width: calc($lg - 1px)) {
+          font-size: 1rem;
+        }
       }
     }
   }

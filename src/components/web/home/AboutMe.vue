@@ -32,14 +32,14 @@ const knowledgeSection = [
   <section id="about-me" class="about-me section-alt-bg">
     <div class="container">
       <div class="grid grid-nogutter align-items-center">
-        <div class="col-12 md:col-6 md:pr-5">
+        <div class="col-12 lg:col-6 lg:pr-5">
           <SectionTitle :title="t('home.aboutTitle')" />
           <div class="about-me-content mt-5">
             <span>{{ t('home.aboutParagraphs[0]') }}</span>
             <span>{{ t('home.aboutParagraphs[1]') }}</span>
           </div>
         </div>
-        <div class="col-12 md:col-6 mt-5 md:mt-0 md:pl-4">
+        <div class="col-12 lg:col-6 mt-5 lg:mt-0 lg:pl-4">
           <div class="knowledge-grid">
             <div v-for="(item, index) in knowledgeSection" :key="index" class="knowledge-card">
               <div class="knowledge-icon">
@@ -116,9 +116,22 @@ const knowledgeSection = [
 .about-me {
   padding: 15rem 0;
 
+  @media (max-width: calc($xl - 1px)), (pointer: coarse) {
+    padding: 7rem 0;
+  }
+
+  @media (max-width: calc($lg - 1px)) {
+    padding: 4.5rem 0;
+  }
+
   .about-me-content {
     font-size: 1.5rem;
     line-height: 2.4rem;
+
+    @media (max-width: calc($lg - 1px)) {
+      font-size: 1rem;
+      line-height: 1.75rem;
+    }
 
     span {
       display: block;
@@ -174,6 +187,10 @@ const knowledgeSection = [
       color: var(--p-text-color);
       margin: 0 0 0.85rem 0;
       line-height: 1.3;
+
+      @media (max-width: calc($lg - 1px)) {
+        font-size: 1.15rem;
+      }
     }
 
     .knowledge-description {
@@ -181,6 +198,10 @@ const knowledgeSection = [
       line-height: 1.65;
       color: var(--p-text-muted-color, #9ca3af);
       margin: 0;
+
+      @media (max-width: calc($lg - 1px)) {
+        font-size: 0.875rem;
+      }
     }
   }
 }

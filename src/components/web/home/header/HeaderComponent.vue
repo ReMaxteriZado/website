@@ -14,7 +14,7 @@ import ParticlesAnimation from '@/components/web/home/header/ParticlesAnimation.
       <NonTouchableWords />
     </div>
 
-    <div class="touchable-header flex-column justify-content-center pl-5">
+    <div class="touchable-header flex-column justify-content-center lg:pl-5">
       <TouchableWords />
     </div>
   </header>
@@ -22,8 +22,10 @@ import ParticlesAnimation from '@/components/web/home/header/ParticlesAnimation.
 
 <style lang="scss" scoped>
 header {
+  position: relative;
   height: 100vh;
   background-color: black;
+  overflow: hidden;
 
   .non-touchable-header {
     display: flex;
@@ -41,7 +43,7 @@ header {
     }
 
     .touchable-header {
-      display: block;
+      display: flex;
     }
   }
 }
