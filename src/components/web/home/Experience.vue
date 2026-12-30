@@ -223,15 +223,23 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div id="experience" class="experience section-alt-bg flex flex-column align-items-center">
+  <section id="experience" class="experience section-alt-bg flex flex-column align-items-center">
     <div
       ref="titleRef"
       class="title-wrapper flex justify-content-center align-items-center px-3 py-2"
       :style="{ '--title-animation-duration': TITLE_ANIMATION_DURATION + 'ms' }"
     >
-      <div ref="titleTextRef" class="title">{{ t('home.experienceTitle') }}</div>
-      <div class="moving-title-background"></div>
+      <h2 ref="titleTextRef" class="title">{{ t('home.experienceTitle') }}</h2>
+      <div class="moving-title-background" aria-hidden="true"></div>
     </div>
+
+    <ol class="sr-only" :aria-label="t('experience.listLabel')">
+      <li v-for="exp in experiences" :key="exp.company">
+        <h3>{{ exp.role }} — {{ exp.company }}</h3>
+        <p>{{ exp.startDate }} — {{ exp.endDate }}</p>
+        <p>{{ exp.description }}</p>
+      </li>
+    </ol>
 
     <div class="timeline">
       <div class="timeline-line"></div>
@@ -269,18 +277,19 @@ onUnmounted(() => {
             <span v-if="yearByMonthIndex[n - 1]" class="timeline-tag timeline-labels-year">
               {{ yearByMonthIndex[n - 1] }}
             </span>
-            <span
+            <button
               v-if="experienceByMonthIndex[n - 1]"
+              type="button"
               class="timeline-tag timeline-labels-company hover-element hover-element-without-bg"
               @click="focusExperience(experienceByMonthIndex[n - 1])"
             >
               {{ experienceByMonthIndex[n - 1].company }}
-            </span>
+            </button>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style lang="scss" scoped>
@@ -301,6 +310,7 @@ onUnmounted(() => {
     overflow: hidden;
 
     .title {
+      margin: 0;
       font-family: $font-display;
       font-size: 4rem;
       font-weight: 700;
@@ -462,6 +472,8 @@ onUnmounted(() => {
           }
 
           &.timeline-labels-company {
+            border: 0;
+            cursor: none;
             color: white;
             background-color: $secondary;
             top: 2.5rem;

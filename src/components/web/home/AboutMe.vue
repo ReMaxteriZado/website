@@ -35,14 +35,14 @@ const knowledgeSection = [
         <div class="col-12 lg:col-6 lg:pr-5">
           <SectionTitle :title="t('home.aboutTitle')" />
           <div class="about-me-content mt-5">
-            <span>{{ t('home.aboutParagraphs[0]') }}</span>
-            <span>{{ t('home.aboutParagraphs[1]') }}</span>
+            <p>{{ t('home.aboutParagraphs[0]') }}</p>
+            <p>{{ t('home.aboutParagraphs[1]') }}</p>
           </div>
         </div>
         <div class="col-12 lg:col-6 mt-5 lg:mt-0 lg:pl-4">
           <div class="knowledge-grid">
             <div v-for="(item, index) in knowledgeSection" :key="index" class="knowledge-card">
-              <div class="knowledge-icon">
+              <div class="knowledge-icon" aria-hidden="true">
                 <svg
                   v-if="item.icon === 'cube'"
                   xmlns="http://www.w3.org/2000/svg"
@@ -133,9 +133,9 @@ const knowledgeSection = [
       line-height: 1.75rem;
     }
 
-    span {
+    p {
       display: block;
-      margin-bottom: 1.25rem;
+      margin: 0 0 1.25rem 0;
     }
   }
 

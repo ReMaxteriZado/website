@@ -1,6 +1,6 @@
 <script setup>
 // https://github.com/VincentGarreau/particles.js/
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
   id: {
@@ -9,16 +9,14 @@ const props = defineProps({
   },
 })
 
+let interval = null
+
 onMounted(() => {
-  const particlesJsDom = document.getElementById(props.id)
+  const initParticles = () => {
+    const particlesJsDom = document.getElementById(props.id)
+    if (!particlesJsDom || typeof window.particlesJS !== 'function') return false
 
-  const interval = setInterval(() => {
-    if (!particlesJsDom) return
-
-    clearInterval(interval)
-
-    // eslint-disable-next-line no-undef
-    particlesJS(props.id, {
+    window.particlesJS(props.id, {
       particles: {
         number: {
           value: 40,
@@ -76,12 +74,30 @@ onMounted(() => {
       },
       retina_detect: true,
     })
-  })
+
+    return true
+  }
+
+  if (!initParticles()) {
+    interval = setInterval(() => {
+      if (initParticles()) {
+        clearInterval(interval)
+        interval = null
+      }
+    }, 50)
+  }
+})
+
+onUnmounted(() => {
+  if (interval) {
+    clearInterval(interval)
+    interval = null
+  }
 })
 </script>
 
 <template>
-  <div :id="id" class="particles-js">
+  <div :id="id" class="particles-js" aria-hidden="true">
     <canvas class="particles-js-canvas-el"></canvas>
   </div>
 </template>

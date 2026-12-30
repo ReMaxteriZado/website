@@ -6,9 +6,9 @@ import { useStore } from 'vuex'
 const store = useStore()
 
 onMounted(() => {
-  setTimeout(() => {
+  requestAnimationFrame(() => {
     store.commit('setLoaded', true)
-  }, 1000)
+  })
 })
 </script>
 

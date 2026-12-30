@@ -1,17 +1,20 @@
 <script setup>
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 const route = useRoute()
-const router = useRouter()
 const { t } = useI18n()
 
 function goTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-function changeLocale(locale) {
-  router.push({ name: 'Home', params: { locale }, hash: route.hash })
+function handleLanguageClick(event, targetLocale, navigate) {
+  if (route.params.locale === targetLocale) {
+    event.preventDefault()
+    return
+  }
+  navigate(event)
 }
 </script>
 
@@ -26,23 +29,39 @@ function changeLocale(locale) {
       </div>
 
       <div class="languages hidden lg:flex align-items-center gap-3">
-        <button
-          class="language hover-element"
-          :class="{ active: route.params.locale === 'en' }"
-          type="button"
-          @click="changeLocale('en')"
+        <RouterLink
+          v-slot="{ href, navigate }"
+          custom
+          :to="{ name: 'Home', params: { locale: 'en' }, hash: route.hash }"
         >
-          {{ t('home.language.english') }}
-        </button>
+          <a
+            :href="href"
+            class="language hover-element no-underline"
+            :class="{ active: route.params.locale === 'en' }"
+            hreflang="en"
+            rel="alternate"
+            @click="(e) => handleLanguageClick(e, 'en', navigate)"
+          >
+            {{ t('home.language.english') }}
+          </a>
+        </RouterLink>
         <span class="language-separator" aria-hidden="true">/</span>
-        <button
-          class="language hover-element"
-          :class="{ active: route.params.locale === 'es' }"
-          type="button"
-          @click="changeLocale('es')"
+        <RouterLink
+          v-slot="{ href, navigate }"
+          custom
+          :to="{ name: 'Home', params: { locale: 'es' }, hash: route.hash }"
         >
-          {{ t('home.language.spanish') }}
-        </button>
+          <a
+            :href="href"
+            class="language hover-element no-underline"
+            :class="{ active: route.params.locale === 'es' }"
+            hreflang="es"
+            rel="alternate"
+            @click="(e) => handleLanguageClick(e, 'es', navigate)"
+          >
+            {{ t('home.language.spanish') }}
+          </a>
+        </RouterLink>
       </div>
 
       <div class="icons flex align-items-center gap-3">
@@ -51,19 +70,31 @@ function changeLocale(locale) {
           href="https://www.linkedin.com/in/aesppal/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="LinkedIn"
+          :aria-label="t('footer.linkedinAlt')"
         >
-          <img src="@/assets/images/footer/linkedin.png" alt="LinkedIn" />
+          <img
+            src="@/assets/images/footer/linkedin.png"
+            :alt="t('footer.linkedinAlt')"
+            width="16"
+            height="16"
+            loading="lazy"
+            decoding="async"
+          />
         </a>
 
         <a
           class="icon-link hover-element hover-element-fit"
           href="mailto:alejandroepx@gmail.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          :aria-label="t('home.email')"
+          :aria-label="t('footer.emailAlt')"
         >
-          <img src="@/assets/images/footer/gmail.png" alt="Gmail" />
+          <img
+            src="@/assets/images/footer/gmail.png"
+            :alt="t('footer.emailAlt')"
+            width="18"
+            height="18"
+            loading="lazy"
+            decoding="async"
+          />
         </a>
 
         <a
@@ -71,9 +102,16 @@ function changeLocale(locale) {
           href="https://github.com/ReMaxteriZado"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="GitHub"
+          :aria-label="t('footer.githubAlt')"
         >
-          <img src="@/assets/images/footer/github.png" alt="GitHub" />
+          <img
+            src="@/assets/images/footer/github.png"
+            :alt="t('footer.githubAlt')"
+            width="18"
+            height="18"
+            loading="lazy"
+            decoding="async"
+          />
         </a>
 
         <a
@@ -81,9 +119,16 @@ function changeLocale(locale) {
           href="https://wa.me/+34616974171"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="WhatsApp"
+          :aria-label="t('footer.whatsappAlt')"
         >
-          <img src="@/assets/images/footer/whatsapp.png" alt="WhatsApp" />
+          <img
+            src="@/assets/images/footer/whatsapp.png"
+            :alt="t('footer.whatsappAlt')"
+            width="18"
+            height="18"
+            loading="lazy"
+            decoding="async"
+          />
         </a>
       </div>
     </div>

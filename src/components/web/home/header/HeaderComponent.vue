@@ -1,17 +1,23 @@
 <script setup>
+import { useI18n } from 'vue-i18n'
 import GoLinkedin from '@/components/web/home/header/GoLinkedin.vue'
 import TouchableWords from '@/components/web/home/header/TouchableWords.vue'
 import NonTouchableWords from '@/components/web/home/header/NonTouchableWords.vue'
 import ParticlesAnimation from '@/components/web/home/header/ParticlesAnimation.vue'
+
+const { t } = useI18n()
 </script>
 
 <template>
   <header id="header">
+    <h1 class="sr-only">{{ t('header.h1') }}</h1>
     <ParticlesAnimation id="header-particles-js" />
 
     <div class="non-touchable-header flex-column justify-content-center pl-5">
       <GoLinkedin />
-      <NonTouchableWords />
+      <div aria-hidden="true">
+        <NonTouchableWords />
+      </div>
     </div>
 
     <div class="touchable-header flex-column justify-content-center lg:pl-5">

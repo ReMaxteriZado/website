@@ -51,12 +51,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <div id="my-github" class="my-github">
+  <section id="my-github" class="my-github">
     <div class="container flex flex-column align-items-center">
-      <a href="https://github.com/ReMaxteriZado/website" target="_blank" rel="noopener noreferrer">
+      <h2 class="sr-only">{{ t('github.sectionTitle') }}</h2>
+      <a
+        href="https://github.com/ReMaxteriZado/website"
+        target="_blank"
+        rel="noopener noreferrer"
+        :aria-label="t('github.repoAriaLabel')"
+      >
         <img
           src="@/assets/images/github.svg"
-          alt="GitHub"
+          :alt="t('github.repoLogoAlt')"
+          width="120"
+          height="120"
+          loading="lazy"
+          decoding="async"
           class="github-logo hover-element hover-element-without-bg mb-5"
         />
       </a>
@@ -71,21 +81,32 @@ onMounted(() => {
               </p>
             </div>
             <div class="title-actions flex gap-3 align-items-center">
-              <i
+              <button
                 v-if="component.goToComponent"
-                @click="scrollTo(component.goToComponent, 500, { offset: -100 })"
-                class="pi pi-objects-column text-xs text-gray-400 hover-element"
+                type="button"
+                class="icon-action-btn hover-element"
+                :aria-label="`${t('github.goToComponent')}: ${component.name}`"
                 v-tooltip.top="{ value: t('github.goToComponent'), showDelay: 300 }"
-              ></i>
-              <i
-                class="pi text-xs text-gray-400 hover-element"
-                :class="[
-                  everyCodeIsMinimized(component)
-                    ? 'pi-arrow-up-right-and-arrow-down-left-from-center'
-                    : 'pi-arrow-down-left-and-arrow-up-right-to-center',
-                ]"
+                @click="scrollTo(component.goToComponent, 500, { offset: -100 })"
+              >
+                <i class="pi pi-objects-column text-xs text-gray-400" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="icon-action-btn hover-element"
+                :aria-label="`${t('github.toggleCode')}: ${component.name}`"
                 @click="toggleComponent(component)"
-              ></i>
+              >
+                <i
+                  class="pi text-xs text-gray-400"
+                  :class="[
+                    everyCodeIsMinimized(component)
+                      ? 'pi-arrow-up-right-and-arrow-down-left-from-center'
+                      : 'pi-arrow-down-left-and-arrow-up-right-to-center',
+                  ]"
+                  aria-hidden="true"
+                ></i>
+              </button>
             </div>
           </div>
           <div class="grid">
@@ -113,7 +134,7 @@ onMounted(() => {
         </article>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style lang="scss" scoped>
@@ -220,6 +241,16 @@ onMounted(() => {
 
       .title-actions {
         flex-shrink: 0;
+
+        .icon-action-btn {
+          border: 0;
+          padding: 0;
+          background: transparent;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: none;
+        }
       }
     }
 

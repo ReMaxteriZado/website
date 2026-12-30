@@ -1,10 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import i18n, { defaultLocale, supportedLocales } from '@/i18n'
+import { applySeoForLocale } from '@/composables/useSeo'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, from, savedPosition) {
+    if (
+      !savedPosition &&
+      to.name === from.name &&
+      to.params.locale !== from.params.locale &&
+      to.hash === from.hash
+    ) {
+      return false
+    }
+
     if (to.hash) {
       return {
         el: to.hash,
@@ -37,7 +47,7 @@ router.beforeEach((to, from, next) => {
       return next({ name: 'Home', params: { locale: defaultLocale }, hash: to.hash })
     }
     i18n.global.locale.value = locale
-    document.documentElement.lang = locale
+    applySeoForLocale(locale)
   }
 
   next()

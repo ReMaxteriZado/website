@@ -30,7 +30,7 @@ onMounted(() => {
       currentRotation += 0.3 * rotationMultiplier
     }, 1000 / 60)
 
-    window.addEventListener('scroll', increaseRotation)
+    window.addEventListener('scroll', increaseRotation, { passive: true })
     removeScrollListener = () => window.removeEventListener('scroll', increaseRotation)
 
     text.addEventListener('click', () => {
@@ -80,7 +80,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="scroll-down hover-element">
+  <div class="scroll-down hover-element" aria-hidden="true">
     <div class="ring"></div>
     <div class="rotating-text">
       <div ref="textRef" class="text">

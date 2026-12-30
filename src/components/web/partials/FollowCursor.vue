@@ -55,13 +55,15 @@ onMounted(() => {
       outerCursor.style.top = `${itemBounding.top - gap / 2}px`
 
       const elementBorderRadius = window.getComputedStyle(el).borderRadius
-      outerCursor.style.borderRadius = `calc(${elementBorderRadius == '0px' ? '4px' : elementBorderRadius} + 4px)`
+      const baseRadius = elementBorderRadius === '0px' ? '4px' : elementBorderRadius
+      outerCursor.style.borderRadius = fitElement ? baseRadius : `calc(${baseRadius} + 4px)`
     })
 
     document.addEventListener('mouseout', (e) => {
       const el = e.target.closest('.hover-element')
 
       if (!el) return
+      if (e.relatedTarget && el.contains(e.relatedTarget)) return
 
       outerCursor.classList.remove('hovering')
       outerCursor.classList.remove('hovering-without-bg')
@@ -122,6 +124,7 @@ onMounted(() => {
 }
 
 .outer-cursor {
+  box-sizing: border-box;
   width: 40px;
   height: 40px;
   border-radius: 100%;

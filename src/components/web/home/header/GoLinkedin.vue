@@ -1,17 +1,22 @@
 <script setup>
-function goLinkedin() {
-  window.open('https://www.linkedin.com/in/aesppal/', '_blank')
-}
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 </script>
 
 <template>
-  <div
-    @click="goLinkedin()"
-    class="linkedin-element hover-element flex gap-3 align-items-center mb-5 w-max px-4 py-2"
+  <a
+    href="https://www.linkedin.com/in/aesppal/"
+    target="_blank"
+    rel="noopener noreferrer"
+    :aria-label="t('header.linkedinAriaLabel')"
+    class="linkedin-element hover-element flex gap-3 align-items-center mb-5 w-max px-4 py-2 no-underline"
   >
-    <div class="pi pi-linkedin text-primary text-lg"></div>
-    <h3 class="m-0" style="transform: translateY(1px)">Alejandro Espino</h3>
-  </div>
+    <span class="pi pi-linkedin text-primary text-lg" aria-hidden="true"></span>
+    <span class="linkedin-name m-0" style="transform: translateY(1px)">{{
+      t('header.linkedin')
+    }}</span>
+  </a>
 </template>
 
 <style lang="scss" scoped>
@@ -22,11 +27,12 @@ function goLinkedin() {
   color: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  text-decoration: none;
   transition:
     background-color 0.25s ease,
     border-color 0.25s ease;
 
-  h3 {
+  .linkedin-name {
     font-family: $font-mono;
     font-size: 0.92rem;
     font-weight: 500;
@@ -48,7 +54,7 @@ function goLinkedin() {
     border-color: var(--p-primary-color);
     color: var(--p-text-color);
 
-    h3 {
+    .linkedin-name {
       font-weight: 600;
     }
   }

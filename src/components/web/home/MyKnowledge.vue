@@ -100,9 +100,17 @@ function openReadMore(skill) {
         >
           <div class="card-top">
             <div class="icon-badge">
-              <img :src="getImageUrl(skill.image)" :alt="skill.label" class="skill-icon" />
+              <img
+                :src="getImageUrl(skill.image)"
+                :alt="t(`skillsAlt.${skill.key}`)"
+                width="45"
+                height="45"
+                loading="lazy"
+                decoding="async"
+                class="skill-icon"
+              />
             </div>
-            <span class="card-number">{{ skill.number }}</span>
+            <span class="card-number" aria-hidden="true">{{ skill.number }}</span>
           </div>
 
           <h3 class="card-title">{{ skill.label }}</h3>
@@ -110,7 +118,7 @@ function openReadMore(skill) {
 
           <span class="card-read-more">
             <span>{{ t('home.readMore') }}</span>
-            <i class="pi pi-arrow-right"></i>
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
           </span>
         </article>
       </div>
@@ -184,7 +192,6 @@ function openReadMore(skill) {
     &:focus-visible {
       outline: none;
       border-color: color-mix(in srgb, $primary 45%, transparent);
-      transform: translateY(-3px);
 
       .icon-badge {
         border-color: color-mix(in srgb, $primary 40%, transparent);

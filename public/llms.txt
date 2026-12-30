@@ -1,0 +1,29 @@
+# Alejandro Espino (ReMaxteriZado) — Frontend Developer
+
+> Portfolio personal de Alejandro Espino (ReMaxteriZado), Desarrollador Frontend especializado en Vue 3, JavaScript (ES6+), SASS/SCSS, CSS3, HTML5, maquetación adaptable y animaciones web interactivas.
+
+## Perfil profesional
+- **Nombre:** Alejandro Espino
+- **Alias / GitHub:** ReMaxteriZado
+- **Rol actual:** Desarrollador Frontend en GESEIN (diciembre 2023 – actualidad)
+- **Especialización:** Desarrollo Frontend con Vue 3 (Composition API, componentes reactivos, gestión de estado, integración de APIs), JavaScript moderno (más de 5 años de experiencia), maquetación responsive (CSS Grid, Flexbox, SASS/SCSS), HTML5 semántico y animaciones web (SVG/Canvas y microinteracciones).
+- **Metodologías:** Agile, Scrum, Git.
+- **Idiomas del portfolio:** Español (`/es/`), Inglés (`/en/`).
+
+## Experiencia profesional verificada
+- **GESEIN — Desarrollador Frontend (2023-12 – Actualidad):** Desarrollo frontend a tiempo completo utilizando Vue 3, JavaScript y SCSS bajo metodologías ágiles y Scrum.
+- **OCCAM AGENCIA DIGITAL — Desarrollador Full Stack (2022-04 – 2023-11):** Desarrollador principal en sitios web, paneles de administración y APIs para aplicaciones móviles. Único desarrollador de un sistema ERP utilizado diariamente por más de cien personas.
+- **TCA-TIK — Desarrollador Full Stack (2020-03 – 2022-04):** Desarrollo de sitios web y aplicaciones para clientes durante dos años, participando en más de diez proyectos de gran escala.
+
+## Código abierto y componentes destacados del portfolio
+- [Repositorio del portfolio en GitHub](https://github.com/ReMaxteriZado/website): Aplicación Vue 3 + Vite con soporte bilingüe, tema claro/oscuro y animaciones personalizadas.
+- `NonTouchableWords.vue`: Tipografía interactiva en Canvas + CSS `clip-path` pintable al pasar el ratón.
+- `ScrollDown.vue`: Indicador circular animado que reacciona al scroll y a la interacción táctil/ratón.
+- `FollowCursor.vue`: Cursor personalizado que se adapta dinámicamente al bounding box de elementos interactivos.
+
+## Enlaces oficiales y contacto
+- [Portfolio (Español)](https://TU-DOMINIO.com/es/)
+- [Portfolio (English)](https://TU-DOMINIO.com/en/)
+- [LinkedIn](https://www.linkedin.com/in/aesppal/)
+- [GitHub](https://github.com/ReMaxteriZado)
+- Email: alejandroepx@gmail.com

@@ -20,37 +20,42 @@ watch(
   (value) => {
     if (value) {
       const loadingPanel = document.querySelector('#loading-panel')
-      loadingPanel.classList.add('loaded')
+      loadingPanel?.classList.add('loaded')
 
       const body = document.querySelector('body')
-      body.classList.remove('loading')
+      body?.classList.remove('loading')
     }
   },
+  { immediate: true },
 )
 </script>
 
 <template>
-  <main>
+  <div class="page-shell">
     <!-- Extra modules -->
     <FollowCursor />
     <NavbarComponent />
     <ReadMore />
 
-    <!-- Main content -->
+    <!-- Hero -->
     <HeaderComponent />
     <ScrollDown />
-    <AboutMe />
-    <MyKnowledge />
-    <Experience />
-    <MyGithub />
+
+    <!-- Main content -->
+    <main id="main-content">
+      <AboutMe />
+      <MyKnowledge />
+      <Experience />
+      <MyGithub />
+    </main>
 
     <!-- Footer -->
     <Footer />
-  </main>
+  </div>
 </template>
 
 <style lang="scss" scoped>
-main {
+.page-shell {
   width: 100%;
   overflow-x: clip;
 }

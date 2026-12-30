@@ -12,6 +12,7 @@
 #loading-panel.loaded {
   visibility: hidden;
   opacity: 0;
+  pointer-events: none;
 }
 
 #loading-panel .tetrominos {

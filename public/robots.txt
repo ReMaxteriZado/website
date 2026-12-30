@@ -1,0 +1,37 @@
+# robots.txt — Portfolio de Alejandro Espino (ReMaxteriZado)
+# Reemplaza https://TU-DOMINIO.com por tu dominio real de producción antes de desplegar.
+
+User-agent: *
+Allow: /
+
+# Rastreadores de búsqueda tradicionales y búsqueda con IA
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# Rastreadores de entrenamiento de modelos IA (permitidos para máxima visibilidad profesional;
+# cambia a "Disallow: /" si prefieres excluir el contenido del entrenamiento de modelos)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://TU-DOMINIO.com/sitemap.xml

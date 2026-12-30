@@ -152,6 +152,7 @@ onUnmounted(() => {
               <img
                 :src="currentItem.getImageUrl(currentItem.image, true)"
                 :alt="currentItem.label"
+                decoding="async"
                 class="detail-logo"
               />
             </div>

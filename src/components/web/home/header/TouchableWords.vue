@@ -9,7 +9,7 @@ const words = computed(() => tm('header.words'))
 
 <template>
   <div class="words-container">
-    <div class="words-wrapper">
+    <div class="words-wrapper" aria-hidden="true">
       <template v-for="(word, index) in words" :key="index">
         <div class="word">{{ word }}</div>
       </template>

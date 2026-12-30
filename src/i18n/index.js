@@ -15,14 +15,16 @@ const messages = {
       scrollRight: 'Desplazar menú a la derecha',
     },
     header: {
+      h1: 'Alejandro Espino — Desarrollador Frontend especializado en Vue 3 y JavaScript',
       words: ['FRONTEND', 'DEVELOPER'],
       linkedin: 'Alejandro Espino',
+      linkedinAriaLabel: 'Perfil profesional de LinkedIn de Alejandro Espino',
     },
     home: {
       scrollDown: 'Desliza más',
       aboutTitle: 'Sobre mí',
       aboutParagraphs: [
-        'Soy desarrollador frontend, con sólidos conocimientos en Vue 3, JavaScript, SASS y animaciones web. Estoy especializado en maquetación y desarrollo de interfaces adaptables, así como en la creación de experiencias visuales dinámicas y atractivas. Mi objetivo es seguir creciendo profesionalmente y orientar mi carrera hacia estas áreas.',
+        'Soy Alejandro Espino, desarrollador frontend con sólidos conocimientos en Vue 3, JavaScript, SASS y animaciones web. Estoy especializado en maquetación y desarrollo de interfaces adaptables, así como en la creación de experiencias visuales dinámicas y atractivas. Mi objetivo es seguir creciendo profesionalmente y orientar mi carrera hacia estas áreas.',
         'Me considero una persona responsable, comprometida y proactiva, con una gran motivación por aprender, afrontar nuevos retos y seguir ampliando mis conocimientos.',
       ],
       aboutKnowledge: [
@@ -72,6 +74,7 @@ const messages = {
       goToItem: 'Ver detalle de',
     },
     experience: {
+      listLabel: 'Trayectoria profesional de Alejandro Espino',
       present: 'Actualidad',
       to: 'a',
       tcatik: {
@@ -99,7 +102,19 @@ const messages = {
       html: 'Tengo una amplia experiencia con HTML5, utilizándolo para crear estructuras limpias, semánticas y accesibles para aplicaciones web modernas. Me centro en escribir un marcado bien organizado que mejore el SEO, el rendimiento y la mantenibilidad. Trabajo habitualmente con etiquetas semánticas, formularios, elementos multimedia y buenas prácticas de accesibilidad, como un etiquetado correcto y una estructura lógica del documento. HTML5 es la base de mi trabajo frontend y permite crear aplicaciones robustas, escalables y fáciles de integrar con CSS, JavaScript y frameworks modernos. También presto atención a la compatibilidad entre navegadores y al cumplimiento de los estándares.',
       git: 'Utilizo Git a diario como sistema principal de control de versiones, tanto individualmente como en equipos. Me manejo con estrategias de ramas, fusiones, resolución de conflictos y mantenimiento de un historial de commits limpio. Git me permite colaborar de forma eficiente, hacer seguimiento de los cambios y gestionar varias funcionalidades o correcciones simultáneamente. Sigo buenas prácticas como mensajes de commit significativos y flujos de trabajo organizados. Mi experiencia con Git garantiza estabilidad del código, colaboración fluida y un mantenimiento fiable durante todo el ciclo de vida del proyecto.',
     },
+    skillsAlt: {
+      vue: 'Logotipo de Vue 3 — Framework Frontend',
+      javascript: 'Logotipo de JavaScript ES6+',
+      css: 'Logotipo de CSS3 — Maquetación y estilos web',
+      html: 'Logotipo de HTML5 — Marcado semántico',
+      sass: 'Logotipo de SASS y SCSS',
+      git: 'Logotipo de Git — Control de versiones',
+    },
     github: {
+      sectionTitle: 'Proyectos y código en GitHub',
+      repoAriaLabel: 'Ver el código fuente del portfolio de Alejandro Espino en GitHub',
+      repoLogoAlt: 'Logotipo de GitHub — Repositorio del portfolio de Alejandro Espino (ReMaxteriZado)',
+      toggleCode: 'Mostrar u ocultar código del componente',
       goToComponent: 'Ir al componente',
       descriptions: {
         nonTouchableWords:
@@ -108,6 +123,12 @@ const messages = {
         followCursor:
           'Cursor personalizado que sigue el movimiento del ratón y cambia su apariencia al pasar sobre elementos concretos.',
       },
+    },
+    footer: {
+      linkedinAlt: 'LinkedIn de Alejandro Espino',
+      emailAlt: 'Enviar correo electrónico a Alejandro Espino',
+      githubAlt: 'Perfil de GitHub de Alejandro Espino (ReMaxteriZado)',
+      whatsappAlt: 'Contactar con Alejandro Espino por WhatsApp',
     },
   },
   en: {
@@ -121,14 +142,16 @@ const messages = {
       scrollRight: 'Scroll menu right',
     },
     header: {
+      h1: 'Alejandro Espino — Frontend Developer specialized in Vue 3 & JavaScript',
       words: ['FRONTEND', 'DEVELOPER'],
       linkedin: 'Alejandro Espino',
+      linkedinAriaLabel: 'Alejandro Espino LinkedIn profile',
     },
     home: {
       scrollDown: 'Scroll down',
       aboutTitle: 'About me',
       aboutParagraphs: [
-        'I am a Frontend Developer with strong knowledge of Vue 3, JavaScript, SASS, and web animations. I specialize in web layout development, responsive design, and creating engaging visual experiences through animations. My goal is to continue developing professionally and build my career in these areas.',
+        'I am Alejandro Espino, a Frontend Developer with strong knowledge of Vue 3, JavaScript, SASS, and web animations. I specialize in web layout development, responsive design, and creating engaging visual experiences through animations. My goal is to continue developing professionally and build my career in these areas.',
         'I consider myself a responsible, dedicated, and proactive person, with a strong willingness to learn, take on new challenges, and continuously expand my skills and knowledge.',
       ],
       aboutKnowledge: [
@@ -178,6 +201,7 @@ const messages = {
       goToItem: 'View details for',
     },
     experience: {
+      listLabel: 'Professional experience of Alejandro Espino',
       present: 'Present',
       to: 'to',
       tcatik: {
@@ -205,7 +229,19 @@ const messages = {
       html: 'I have strong experience with HTML5, using it to build clean, semantic and accessible structures for modern web applications. I focus on writing well-organized markup that improves SEO, performance and maintainability. I regularly work with semantic tags, forms, multimedia elements and accessibility best practices, such as proper labeling and logical document structure. HTML5 is the foundation of my frontend work, ensuring applications are robust, scalable and easy to integrate with CSS, JavaScript and modern frameworks. I also pay close attention to cross-browser compatibility and standards compliance.',
       git: 'I use Git daily as my primary version control system, both individually and in team environments. I am comfortable with branching strategies, merging, resolving conflicts and maintaining a clean commit history. Git enables me to collaborate efficiently, track changes and manage multiple features or fixes simultaneously. I follow best practices such as meaningful commit messages and organized workflows. My experience with Git ensures code stability, smooth collaboration and reliable project maintenance throughout the entire development lifecycle.',
     },
+    skillsAlt: {
+      vue: 'Vue 3 logo — Frontend Framework',
+      javascript: 'JavaScript ES6+ logo',
+      css: 'CSS3 logo — Web styling and layout',
+      html: 'HTML5 logo — Semantic markup',
+      sass: 'SASS and SCSS logo',
+      git: 'Git logo — Version control',
+    },
     github: {
+      sectionTitle: 'Projects & Code on GitHub',
+      repoAriaLabel: 'View Alejandro Espino portfolio source code on GitHub',
+      repoLogoAlt: 'GitHub logo — Alejandro Espino (ReMaxteriZado) portfolio repository',
+      toggleCode: 'Toggle component source code visibility',
       goToComponent: 'Go to the component',
       descriptions: {
         nonTouchableWords:
@@ -214,6 +250,12 @@ const messages = {
         followCursor:
           'A custom cursor that follows mouse movement and changes its appearance when hovering over specific elements.',
       },
+    },
+    footer: {
+      linkedinAlt: 'Alejandro Espino on LinkedIn',
+      emailAlt: 'Email Alejandro Espino',
+      githubAlt: 'Alejandro Espino (ReMaxteriZado) on GitHub',
+      whatsappAlt: 'Contact Alejandro Espino on WhatsApp',
     },
   },
 }
