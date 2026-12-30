@@ -17,9 +17,9 @@
 
 ## Código abierto y componentes destacados del portfolio
 - [Repositorio del portfolio en GitHub](https://github.com/ReMaxteriZado/website): Aplicación Vue 3 + Vite con soporte bilingüe, tema claro/oscuro y animaciones personalizadas.
-- `NonTouchableWords.vue`: Tipografía interactiva en Canvas + CSS `clip-path` pintable al pasar el ratón.
-- `ScrollDown.vue`: Indicador circular animado que reacciona al scroll y a la interacción táctil/ratón.
-- `FollowCursor.vue`: Cursor personalizado que se adapta dinámicamente al bounding box de elementos interactivos.
+- `HeroPaintableWords.vue`: Tipografía interactiva en Canvas + CSS `clip-path` pintable al pasar el ratón.
+- `HeroScrollIndicator.vue`: Indicador circular animado que reacciona al scroll y a la interacción táctil/ratón.
+- `AppCustomCursor.vue`: Cursor personalizado que se adapta dinámicamente al bounding box de elementos interactivos.
 
 ## Enlaces oficiales y contacto
 - [Portfolio (Español)](%VITE_SITE_URL%/es/)

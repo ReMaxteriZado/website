@@ -1,4 +1,5 @@
 import { SITE_URL } from '@/config/env'
+import { PROFILE } from '@/config/profile'
 
 export { SITE_URL }
 
@@ -8,28 +9,16 @@ export const SITE_CONFIG = {
   supportedLocales: ['es', 'en'],
   ogImage: `${SITE_URL}/og-image.png`,
   person: {
-    name: 'Alejandro Espino',
-    alternateName: 'ReMaxteriZado',
-    email: 'alejandroepx@gmail.com',
-    linkedin: 'https://www.linkedin.com/in/aesppal/',
-    github: 'https://github.com/ReMaxteriZado',
-    repository: 'https://github.com/ReMaxteriZado/website',
-    currentCompany: 'GESEIN',
-    knowsAbout: [
-      'Frontend Development',
-      'Vue 3',
-      'JavaScript',
-      'ES6+',
-      'HTML5',
-      'CSS3',
-      'SASS',
-      'SCSS',
-      'Git',
-      'Responsive Web Design',
-      'Web Animations',
-      'Agile',
-      'Scrum',
-    ],
+    name: PROFILE.name,
+    firstName: PROFILE.firstName,
+    lastName: PROFILE.lastName,
+    alternateName: PROFILE.alternateName,
+    email: PROFILE.email,
+    linkedin: PROFILE.social.linkedin,
+    github: PROFILE.social.github,
+    repository: PROFILE.repositoryUrl,
+    currentCompany: PROFILE.currentCompany,
+    knowsAbout: PROFILE.knowsAbout,
   },
 }
 
@@ -51,17 +40,17 @@ export const SEO_BY_LOCALE = {
       'Código fuente del portfolio personal de Alejandro Espino desarrollado con Vue 3, Vite, JavaScript, SASS y animaciones interactivas.',
     components: [
       {
-        name: 'NonTouchableWords.vue',
+        name: 'HeroPaintableWords.vue',
         description:
           'Componente Vue 3 que renderiza la tipografía principal con Canvas y CSS clip-path permitiendo pintarla al pasar el ratón por encima.',
       },
       {
-        name: 'ScrollDown.vue',
+        name: 'HeroScrollIndicator.vue',
         description:
           'Indicador circular de desplazamiento en Vue 3 que rota dinámicamente y responde al scroll y a la interacción del usuario.',
       },
       {
-        name: 'FollowCursor.vue',
+        name: 'AppCustomCursor.vue',
         description:
           'Cursor personalizado en Vue 3 y SCSS que sigue el movimiento del ratón y se adapta a los elementos interactivos.',
       },
@@ -84,17 +73,17 @@ export const SEO_BY_LOCALE = {
       'Source code of Alejandro Espino personal portfolio built with Vue 3, Vite, JavaScript, SASS, and interactive web animations.',
     components: [
       {
-        name: 'NonTouchableWords.vue',
+        name: 'HeroPaintableWords.vue',
         description:
           'Vue 3 component rendering hero typography with HTML5 Canvas and CSS clip-path that users can paint on hover.',
       },
       {
-        name: 'ScrollDown.vue',
+        name: 'HeroScrollIndicator.vue',
         description:
           'Animated circular scroll indicator in Vue 3 that responds to scroll speed and pointer interaction.',
       },
       {
-        name: 'FollowCursor.vue',
+        name: 'AppCustomCursor.vue',
         description:
           'Custom cursor component in Vue 3 and SCSS that follows mouse movement and adapts to interactive elements.',
       },
@@ -102,6 +91,12 @@ export const SEO_BY_LOCALE = {
   },
 }
 
+/**
+ * Devuelve la URL canónica normalizada para un idioma soportado.
+ *
+ * @param {'es' | 'en'} [locale]
+ * @returns {string}
+ */
 export function getCanonicalUrl(locale = SITE_CONFIG.defaultLocale) {
   const safeLocale = SITE_CONFIG.supportedLocales.includes(locale)
     ? locale
@@ -109,6 +104,12 @@ export function getCanonicalUrl(locale = SITE_CONFIG.defaultLocale) {
   return `${SITE_CONFIG.siteUrl}/${safeLocale}/`
 }
 
+/**
+ * Construye el grafo JSON-LD (Schema.org) para el idioma especificado.
+ *
+ * @param {'es' | 'en'} [locale]
+ * @returns {Record<string, unknown>}
+ */
 export function buildStructuredData(locale = SITE_CONFIG.defaultLocale) {
   const safeLocale = SITE_CONFIG.supportedLocales.includes(locale)
     ? locale

@@ -1,17 +1,31 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
+/**
+ * Archivos estáticos en `public/` que contienen el placeholder `%VITE_SITE_URL%`.
+ * Vite solo sustituye variables `%VITE_*%` automáticamente en `index.html`,
+ * por lo que estos archivos SEO requieren un reemplazo explícito en dev y build.
+ */
 const SEO_PUBLIC_FILES = [
   { file: 'robots.txt', contentType: 'text/plain; charset=utf-8' },
   { file: 'sitemap.xml', contentType: 'application/xml; charset=utf-8' },
   { file: 'llms.txt', contentType: 'text/plain; charset=utf-8' },
 ]
 
+/**
+ * Plugin de Vite que sustituye `%VITE_SITE_URL%` en `index.html` y en los archivos SEO
+ * de `public/` (`robots.txt`, `sitemap.xml`, `llms.txt`) tanto en el servidor de desarrollo
+ * como al finalizar el bundle de producción.
+ *
+ * @param {string} siteUrl - URL base normalizada sin barra final.
+ * @returns {import('vite').Plugin}
+ */
 function seoEnvReplacePlugin(siteUrl) {
   let outDir = 'dist'
   let publicDir = 'public'
@@ -31,6 +45,7 @@ function seoEnvReplacePlugin(siteUrl) {
       },
     },
     configureServer(server) {
+      // Intercepta peticiones a archivos SEO en dev para servir el dominio real sin escribir en disco
       server.middlewares.use((req, res, next) => {
         const pathname = req.url?.split('?')[0]
         const match = SEO_PUBLIC_FILES.find(({ file }) => pathname === `/${file}`)
@@ -45,6 +60,7 @@ function seoEnvReplacePlugin(siteUrl) {
       })
     },
     closeBundle() {
+      // Reescribe los archivos ya copiados a `dist/` una vez completado el build
       const resolvedOutDir = path.resolve(process.cwd(), outDir)
       for (const { file } of SEO_PUBLIC_FILES) {
         const targetPath = path.join(resolvedOutDir, file)
@@ -72,6 +88,7 @@ export default defineConfig(({ mode }) => {
     css: {
       preprocessorOptions: {
         scss: {
+          // Inyecta solo variables/breakpoints SCSS (0 CSS emitido) en todos los estilos del proyecto
           additionalData: `@use "@/assets/styles/variables.scss" as *;`,
         },
       },

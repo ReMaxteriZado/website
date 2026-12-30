@@ -1,0 +1,104 @@
+// Tokens semánticos de tema claro y oscuro centralizados.
+// Los componentes consumen estas variables dentro de `<style scoped>`, evitando bloques `<style>` globales.
+:root {
+  --section-alt-bg: var(--p-surface-100, #f1f5f9);
+  --font-display: #{$font-display};
+  --font-body: #{$font-body};
+  --font-mono: #{$font-mono};
+
+  // Superficies de tarjetas y contenedores
+  --surface-card: var(--p-surface-50, #f8fafc);
+  --surface-card-elevated: var(--p-surface-0, #ffffff);
+  --surface-card-border: rgba(15, 23, 42, 0.12);
+  --surface-card-border-subtle: var(--p-content-border-color, rgba(0, 0, 0, 0.08));
+  --surface-card-divider: rgba(15, 23, 42, 0.08);
+
+  // Badges de iconos (Knowledge)
+  --icon-badge-bg: rgba(0, 0, 0, 0.05);
+  --icon-badge-border: rgba(0, 0, 0, 0.08);
+  --icon-invert-filter: invert(1);
+
+  // LinkedIn badge (Hero)
+  --linkedin-bg: rgba(255, 255, 255, 0.08);
+  --linkedin-border: rgba(255, 255, 255, 0.2);
+  --linkedin-color: rgba(255, 255, 255, 0.9);
+  --linkedin-weight: 500;
+
+  // Experiencia
+  --exp-accent-current: #059669;
+  --exp-accent-current-bg: rgba(5, 150, 105, 0.08);
+  --exp-accent-current-border: rgba(5, 150, 105, 0.35);
+  --exp-card-border-current: rgba(15, 23, 42, 0.28);
+  --exp-year-muted: rgba(15, 23, 42, 0.48);
+
+  // GitHub showcase
+  --gh-eyebrow-bg: rgba(15, 23, 42, 0.04);
+  --gh-eyebrow-border: rgba(15, 23, 42, 0.14);
+  --gh-eyebrow-icon-filter: none;
+  --gh-badge-color: #059669;
+  --gh-badge-bg: rgba(5, 150, 105, 0.08);
+  --gh-badge-border: rgba(5, 150, 105, 0.3);
+  --gh-action-bg: rgba(15, 23, 42, 0.04);
+  --gh-action-border: rgba(15, 23, 42, 0.14);
+  --gh-action-color: var(--p-text-muted-color, #4b5563);
+  --gh-action-hover-bg: rgba(15, 23, 42, 0.08);
+  --gh-window-border: rgba(15, 23, 42, 0.16);
+  --gh-window-bar-bg: #1e222b;
+  --gh-window-bar-border: rgba(255, 255, 255, 0.08);
+  --gh-window-body-bg: #111318;
+
+  // Footer
+  --footer-border: var(--p-content-border-color, rgba(0, 0, 0, 0.08));
+  --footer-icon-bg: rgba(0, 0, 0, 0.03);
+  --footer-icon-border: rgba(0, 0, 0, 0.12);
+  --footer-icon-hover-bg: rgba(0, 0, 0, 0.06);
+  --footer-icon-hover-border: rgba(0, 0, 0, 0.28);
+  --footer-icon-opacity: 0.75;
+}
+
+.app-dark {
+  --section-alt-bg: #111318;
+
+  --surface-card: rgba(255, 255, 255, 0.03);
+  --surface-card-elevated: rgba(255, 255, 255, 0.025);
+  --surface-card-border: rgba(255, 255, 255, 0.1);
+  --surface-card-border-subtle: rgba(255, 255, 255, 0.08);
+  --surface-card-divider: rgba(255, 255, 255, 0.08);
+
+  --icon-badge-bg: rgba(255, 255, 255, 0.05);
+  --icon-badge-border: rgba(255, 255, 255, 0.09);
+  --icon-invert-filter: none;
+
+  --linkedin-bg: var(--p-content-background);
+  --linkedin-border: var(--p-primary-color);
+  --linkedin-color: var(--p-text-color);
+  --linkedin-weight: 600;
+
+  --exp-accent-current: #34d399;
+  --exp-accent-current-bg: rgba(52, 211, 153, 0.07);
+  --exp-accent-current-border: rgba(52, 211, 153, 0.35);
+  --exp-card-border-current: rgba(255, 255, 255, 0.28);
+  --exp-year-muted: rgba(255, 255, 255, 0.42);
+
+  --gh-eyebrow-bg: rgba(255, 255, 255, 0.03);
+  --gh-eyebrow-border: rgba(255, 255, 255, 0.12);
+  --gh-eyebrow-icon-filter: invert(1);
+  --gh-badge-color: #34d399;
+  --gh-badge-bg: rgba(52, 211, 153, 0.08);
+  --gh-badge-border: rgba(52, 211, 153, 0.28);
+  --gh-action-bg: rgba(255, 255, 255, 0.04);
+  --gh-action-border: rgba(255, 255, 255, 0.12);
+  --gh-action-color: #d1d5db;
+  --gh-action-hover-bg: rgba(255, 255, 255, 0.09);
+  --gh-window-border: rgba(255, 255, 255, 0.1);
+  --gh-window-bar-bg: rgba(255, 255, 255, 0.04);
+  --gh-window-bar-border: rgba(255, 255, 255, 0.08);
+  --gh-window-body-bg: #0c0e13;
+
+  --footer-border: rgba(255, 255, 255, 0.08);
+  --footer-icon-bg: rgba(255, 255, 255, 0.03);
+  --footer-icon-border: rgba(255, 255, 255, 0.12);
+  --footer-icon-hover-bg: rgba(255, 255, 255, 0.07);
+  --footer-icon-hover-border: rgba(255, 255, 255, 0.28);
+  --footer-icon-opacity: 0.85;
+}

@@ -1,56 +1,37 @@
 <script setup>
-import { watch } from 'vue'
-import { useStore } from 'vuex'
-
-import NavbarComponent from '@/components/web/partials/NavbarComponent.vue'
-import FollowCursor from '@/components/web/partials/FollowCursor.vue'
-import HeaderComponent from '@/components/web/home/header/HeaderComponent.vue'
-import ScrollDown from '@/components/web/home/ScrollDown.vue'
-import AboutMe from '@/components/web/home/AboutMe.vue'
-import MyKnowledge from '@/components/web/home/MyKnowledge.vue'
-import ReadMore from '@/components/web/home/ReadMore.vue'
-import Experience from '@/components/web/home/Experience.vue'
-import MyGithub from '@/components/web/home/MyGithub.vue'
-import Footer from '@/components/web/home/Footer.vue'
-
-const store = useStore()
-
-watch(
-  () => store.state.loaded,
-  (value) => {
-    if (value) {
-      const loadingPanel = document.querySelector('#loading-panel')
-      loadingPanel?.classList.add('loaded')
-
-      const body = document.querySelector('body')
-      body?.classList.remove('loading')
-    }
-  },
-  { immediate: true },
-)
+import AppNavbar from '@/components/layout/AppNavbar.vue'
+import AppCustomCursor from '@/components/layout/AppCustomCursor.vue'
+import AppFooter from '@/components/layout/AppFooter.vue'
+import DetailModal from '@/components/ui/DetailModal.vue'
+import HeroSection from '@/components/sections/hero/HeroSection.vue'
+import HeroScrollIndicator from '@/components/sections/hero/HeroScrollIndicator.vue'
+import AboutSection from '@/components/sections/about/AboutSection.vue'
+import KnowledgeSection from '@/components/sections/knowledge/KnowledgeSection.vue'
+import ExperienceSection from '@/components/sections/experience/ExperienceSection.vue'
+import GithubSection from '@/components/sections/github/GithubSection.vue'
 </script>
 
 <template>
   <div class="page-shell">
-    <!-- Extra modules -->
-    <FollowCursor />
-    <NavbarComponent />
-    <ReadMore />
+    <!-- Global layout & overlays -->
+    <AppCustomCursor />
+    <AppNavbar />
+    <DetailModal />
 
     <!-- Hero -->
-    <HeaderComponent />
-    <ScrollDown />
+    <HeroSection />
+    <HeroScrollIndicator />
 
     <!-- Main content -->
     <main id="main-content">
-      <AboutMe />
-      <MyKnowledge />
-      <Experience />
-      <MyGithub />
+      <AboutSection />
+      <KnowledgeSection />
+      <ExperienceSection />
+      <GithubSection />
     </main>
 
     <!-- Footer -->
-    <Footer />
+    <AppFooter />
   </div>
 </template>
 

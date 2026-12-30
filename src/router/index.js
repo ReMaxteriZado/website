@@ -1,11 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import i18n, { defaultLocale, supportedLocales } from '@/i18n'
-import { applySeoForLocale } from '@/composables/useSeo'
+import { applySeoForLocale } from '@/services/seoHeadService'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, from, savedPosition) {
+    // Al cambiar solo el idioma (ej. desde el footer), mantenemos la posición actual de scroll
+    // para no devolver abruptamente al usuario al inicio de la página.
     if (
       !savedPosition &&
       to.name === from.name &&
@@ -40,6 +42,7 @@ const router = createRouter({
   ],
 })
 
+// Sincroniza el idioma activo de vue-i18n y las etiquetas SEO/JSON-LD en cada navegación
 router.beforeEach((to, from, next) => {
   if (to.name === 'Home') {
     const locale = to.params.locale
