@@ -4,11 +4,14 @@ import { useI18n } from 'vue-i18n'
 import ExperienceTimeline from '@/components/sections/experience/ExperienceTimeline.vue'
 import { EXPERIENCE_START_YEAR, EXPERIENCES } from '@/data/experiences'
 import { useDetailModal } from '@/composables/useDetailModal'
+import { useScrollReveal } from '@/composables/useScrollReveal'
 import { formatYearRange, getDatePercent, getTimelineBounds } from '@/utils/dateRange'
 
 const { t } = useI18n()
 const { openSection } = useDetailModal()
 
+const sectionRef = ref(null)
+const { isRevealed } = useScrollReveal(sectionRef, { threshold: 0.12 })
 const hoveredIndex = ref(null)
 const bounds = getTimelineBounds(EXPERIENCE_START_YEAR)
 
@@ -27,7 +30,12 @@ function handleSelectExperience(index) {
 </script>
 
 <template>
-  <section id="experience" class="experience section-alt-bg">
+  <section
+    id="experience"
+    ref="sectionRef"
+    class="experience section-alt-bg"
+    :class="{ 'is-revealed': isRevealed }"
+  >
     <div class="experience-container container">
       <header class="experience-header">
         <h2 class="title">{{ t('home.experienceTitle') }}</h2>
@@ -42,6 +50,7 @@ function handleSelectExperience(index) {
         :end-year="bounds.endYear"
         :total-steps="bounds.totalSteps"
         :active-index="hoveredIndex"
+        :revealed="isRevealed"
         @hover-change="hoveredIndex = $event"
         @select="handleSelectExperience"
       />
@@ -56,6 +65,7 @@ function handleSelectExperience(index) {
             'is-current': exp.isPresent,
             'is-active': hoveredIndex === idx,
           }"
+          :style="{ '--reveal-delay': `${260 + idx * 80}ms` }"
           @mouseenter="hoveredIndex = idx"
           @mouseleave="hoveredIndex = null"
         >
@@ -111,6 +121,11 @@ function handleSelectExperience(index) {
   .experience-header {
     text-align: center;
     margin-bottom: 4.25rem;
+    opacity: 0;
+    transform: translate3d(0, var(--motion-distance-sm), 0);
+    transition:
+      opacity var(--motion-duration-reveal) var(--motion-ease-out),
+      transform var(--motion-duration-reveal) var(--motion-ease-out);
 
     @media (max-width: calc($lg - 1px)) {
       margin-bottom: 3rem;
@@ -153,6 +168,7 @@ function handleSelectExperience(index) {
 
   .experience-card {
     position: relative;
+    overflow: hidden;
     background-color: var(--surface-card-elevated);
     border: 1px solid var(--surface-card-border);
     border-radius: 1rem;
@@ -160,10 +176,25 @@ function handleSelectExperience(index) {
     display: flex;
     flex-direction: column;
     min-height: 10.75rem;
+    opacity: 0;
     transition:
-      border-color 0.25s ease,
-      transform 0.25s ease,
-      background-color 0.25s ease;
+      border-color var(--motion-duration-fast) ease,
+      transform var(--motion-duration-fast) var(--motion-ease-out),
+      background-color var(--motion-duration-fast) ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-color: $primary;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--motion-duration-base) var(--motion-ease-out);
+      pointer-events: none;
+    }
 
     @media (max-width: calc($sm - 1px)) {
       padding: 1.35rem 1.35rem;
@@ -171,6 +202,10 @@ function handleSelectExperience(index) {
 
     &.is-current {
       border-color: var(--exp-card-border-current);
+
+      &::before {
+        background-color: var(--exp-accent-current);
+      }
 
       .card-top .card-dates,
       .card-footer .card-role {
@@ -183,6 +218,10 @@ function handleSelectExperience(index) {
     &.is-active {
       border-color: color-mix(in srgb, $primary 55%, transparent);
       transform: translateY(-2px);
+
+      &::before {
+        transform: scaleX(1);
+      }
 
       &.is-current {
         border-color: color-mix(in srgb, var(--exp-accent-current) 65%, transparent);
@@ -290,9 +329,48 @@ function handleSelectExperience(index) {
 
         i {
           font-size: 0.72rem;
-          transition: transform 0.25s ease;
+          transition: transform var(--motion-duration-fast) var(--motion-ease-out);
         }
       }
+    }
+  }
+
+  &.is-revealed {
+    .experience-header {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .experience-card {
+      opacity: 1;
+      animation: expCardReveal var(--motion-duration-reveal) var(--motion-ease-out)
+        var(--reveal-delay, 0ms) backwards;
+    }
+  }
+
+  @keyframes expCardReveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--motion-distance-md), 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experience-header,
+    .experience-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: none;
+    }
+
+    .experience-card::before {
+      transition: none;
     }
   }
 }

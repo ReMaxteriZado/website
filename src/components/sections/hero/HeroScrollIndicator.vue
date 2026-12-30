@@ -15,6 +15,7 @@ const { t } = useI18n()
 const rootRef = ref(null)
 const textRef = ref(null)
 const { isVisible } = useElementVisibility(rootRef)
+const prefersReducedMotion = ref(false)
 
 const rotatingChars = computed(() => {
   // Espacios de no separación (`\u00A0`) para conservar un espaciado uniforme al distribuir caracteres en 360°
@@ -27,13 +28,14 @@ const charAngle = computed(() => 360 / rotatingChars.value.length)
 let rafId = null
 let holdInterval = null
 let clickBoostTimeout = null
+let reducedMotionQuery = null
 let lastFrameTime = 0
 let lastScrollTop = 0
 let currentRotation = 0
 let rotationMultiplier = 1
 
 function tick(now) {
-  if (!isVisible.value) {
+  if (!isVisible.value || prefersReducedMotion.value) {
     rafId = null
     return
   }
@@ -51,7 +53,7 @@ function tick(now) {
 }
 
 function startLoop() {
-  if (rafId !== null || !isVisible.value) return
+  if (rafId !== null || !isVisible.value || prefersReducedMotion.value) return
   lastFrameTime = 0
   rafId = window.requestAnimationFrame(tick)
 }
@@ -89,7 +91,7 @@ function handleHoldEnd() {
 }
 
 function handleWindowScroll() {
-  if (!isVisible.value) return
+  if (!isVisible.value || prefersReducedMotion.value) return
   const currentScroll = window.scrollY
   if (currentScroll > lastScrollTop) {
     currentRotation = (currentRotation + 1 * rotationMultiplier) % 360
@@ -97,8 +99,17 @@ function handleWindowScroll() {
   lastScrollTop = currentScroll <= 0 ? 0 : currentScroll
 }
 
+function handleReducedMotionChange(event) {
+  prefersReducedMotion.value = event.matches
+  if (prefersReducedMotion.value) {
+    stopLoop()
+  } else if (isVisible.value) {
+    startLoop()
+  }
+}
+
 watch(isVisible, (visible) => {
-  if (visible) {
+  if (visible && !prefersReducedMotion.value) {
     startLoop()
   } else {
     stopLoop()
@@ -106,6 +117,9 @@ watch(isVisible, (visible) => {
 })
 
 onMounted(() => {
+  reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null
+  prefersReducedMotion.value = reducedMotionQuery?.matches ?? false
+  reducedMotionQuery?.addEventListener('change', handleReducedMotionChange)
   window.addEventListener('scroll', handleWindowScroll, { passive: true })
   startLoop()
 })
@@ -117,6 +131,7 @@ onBeforeUnmount(() => {
     clearTimeout(clickBoostTimeout)
     clickBoostTimeout = null
   }
+  reducedMotionQuery?.removeEventListener('change', handleReducedMotionChange)
   window.removeEventListener('scroll', handleWindowScroll)
 })
 </script>
@@ -167,6 +182,7 @@ $rotating-size: 15px;
     height: 100%;
     border-radius: 100%;
     border: 40px solid $primary;
+    animation: indicatorEnter 580ms var(--motion-ease-out) 260ms both;
   }
 
   .rotating-text {
@@ -176,6 +192,7 @@ $rotating-size: 15px;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+    animation: indicatorEnter 580ms var(--motion-ease-out) 300ms both;
 
     .text {
       position: absolute;
@@ -192,6 +209,25 @@ $rotating-size: 15px;
         font-size: 1.2em;
         transform-origin: 0 calc(($max-size - $rotating-size) / 2);
       }
+    }
+  }
+
+  @keyframes indicatorEnter {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring,
+    .rotating-text {
+      animation: none;
     }
   }
 

@@ -6,6 +6,20 @@
   --font-body: #{$font-body};
   --font-mono: #{$font-mono};
 
+  // Sistema de movimiento (Motion Design)
+  --motion-duration-fast: 200ms;
+  --motion-duration-base: 420ms;
+  --motion-duration-reveal: 650ms;
+  --motion-duration-emphasis: 820ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-distance-sm: 14px;
+  --motion-distance-md: 22px;
+
+  // Navbar (estado con scroll en escritorio)
+  --navbar-scrolled-bg: rgba(255, 255, 255, 0.82);
+  --navbar-scrolled-border: rgba(15, 23, 42, 0.1);
+
   // Superficies de tarjetas y contenedores
   --surface-card: var(--p-surface-50, #f8fafc);
   --surface-card-elevated: var(--p-surface-0, #ffffff);
@@ -58,6 +72,8 @@
 
 .app-dark {
   --section-alt-bg: #111318;
+  --navbar-scrolled-bg: rgba(17, 19, 24, 0.78);
+  --navbar-scrolled-border: rgba(255, 255, 255, 0.1);
 
   --surface-card: rgba(255, 255, 255, 0.03);
   --surface-card-elevated: rgba(255, 255, 255, 0.025);

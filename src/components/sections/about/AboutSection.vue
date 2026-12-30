@@ -1,17 +1,26 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SectionTitle from '@/components/ui/SectionTitle.vue'
 import AboutHighlightIcon from '@/components/sections/about/AboutHighlightIcon.vue'
+import { useScrollReveal } from '@/composables/useScrollReveal'
 
 const { t, tm } = useI18n()
+
+const sectionRef = ref(null)
+const { isRevealed } = useScrollReveal(sectionRef, { threshold: 0.12 })
 
 const paragraphs = computed(() => tm('home.aboutParagraphs'))
 const highlights = computed(() => tm('home.aboutKnowledge'))
 </script>
 
 <template>
-  <section id="about-me" class="about-me section-alt-bg">
+  <section
+    id="about-me"
+    ref="sectionRef"
+    class="about-me section-alt-bg"
+    :class="{ 'is-revealed': isRevealed }"
+  >
     <div class="container">
       <div class="grid grid-nogutter align-items-center">
         <div class="col-12 lg:col-6 lg:pr-5">
@@ -22,7 +31,12 @@ const highlights = computed(() => tm('home.aboutKnowledge'))
         </div>
         <div class="col-12 lg:col-6 mt-5 lg:mt-0 lg:pl-4">
           <div class="knowledge-grid">
-            <div v-for="(item, index) in highlights" :key="index" class="knowledge-card">
+            <div
+              v-for="(item, index) in highlights"
+              :key="index"
+              class="knowledge-card"
+              :style="{ '--reveal-delay': `${110 + index * 65}ms` }"
+            >
               <div class="knowledge-icon" aria-hidden="true">
                 <AboutHighlightIcon :name="item.icon" />
               </div>
@@ -51,6 +65,11 @@ const highlights = computed(() => tm('home.aboutKnowledge'))
   .about-me-content {
     font-size: 1.5rem;
     line-height: 2.4rem;
+    opacity: 0;
+    transform: translate3d(0, var(--motion-distance-sm), 0);
+    transition:
+      opacity var(--motion-duration-reveal) var(--motion-ease-out) 110ms,
+      transform var(--motion-duration-reveal) var(--motion-ease-out) 110ms;
 
     @media (max-width: calc($lg - 1px)) {
       font-size: 1rem;
@@ -80,14 +99,41 @@ const highlights = computed(() => tm('home.aboutKnowledge'))
     padding: 2rem 1.75rem;
     display: flex;
     flex-direction: column;
+    opacity: 0;
     transition:
-      border-color 0.25s ease,
-      transform 0.25s ease,
-      background-color 0.25s ease;
+      border-color var(--motion-duration-fast) ease,
+      transform var(--motion-duration-fast) var(--motion-ease-out),
+      background-color var(--motion-duration-fast) ease;
 
     &:hover {
       border-color: color-mix(in srgb, $primary 45%, transparent);
       transform: translateY(-2px);
+
+      .knowledge-icon {
+        :deep(.icon-cube) {
+          transform: translateY(-2px) rotate(-5deg);
+        }
+
+        :deep(.icon-responsive .responsive-phone) {
+          transform: translate(1.2px, -1.5px);
+        }
+
+        :deep(.icon-motion .motion-c1) {
+          transform: translate(-1.5px, 1.5px);
+        }
+
+        :deep(.icon-motion .motion-c3) {
+          transform: translate(1.5px, -1.5px);
+        }
+
+        :deep(.icon-code .code-left) {
+          transform: translateX(-1.6px);
+        }
+
+        :deep(.icon-code .code-right) {
+          transform: translateX(1.6px);
+        }
+      }
     }
 
     .knowledge-icon {
@@ -102,6 +148,16 @@ const highlights = computed(() => tm('home.aboutKnowledge'))
       :deep(svg) {
         width: 100%;
         height: 100%;
+        overflow: visible;
+        transition: transform var(--motion-duration-base) var(--motion-ease-out);
+      }
+
+      :deep(.responsive-phone),
+      :deep(.motion-c1),
+      :deep(.motion-c3),
+      :deep(.code-left),
+      :deep(.code-right) {
+        transition: transform var(--motion-duration-base) var(--motion-ease-out);
       }
     }
 
@@ -127,6 +183,50 @@ const highlights = computed(() => tm('home.aboutKnowledge'))
 
       @media (max-width: calc($lg - 1px)) {
         font-size: 0.875rem;
+      }
+    }
+  }
+
+  &.is-revealed {
+    .about-me-content {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    // Usa `backwards` para liberar `transform` al concluir y no bloquear el `:hover`
+    .knowledge-card {
+      opacity: 1;
+      animation: aboutCardReveal var(--motion-duration-reveal) var(--motion-ease-out)
+        var(--reveal-delay, 0ms) backwards;
+    }
+  }
+
+  @keyframes aboutCardReveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--motion-distance-md), 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-me-content,
+    .knowledge-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: none;
+    }
+
+    .knowledge-card:hover {
+      transform: none;
+
+      .knowledge-icon :deep(*) {
+        transform: none;
       }
     }
   }

@@ -6,22 +6,75 @@
  * portfolio mediante paneles `CodeWindow`, con acciones para expandir/contraer y navegar al componente.
  * Dependencias: `FEATURED_COMPONENTS`, `PROFILE.repositoryUrl` y directiva global `v-tooltip`.
  */
-import { reactive } from 'vue'
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CodeWindow from '@/components/ui/CodeWindow.vue'
 import { FEATURED_COMPONENTS } from '@/data/featuredComponents'
 import { PROFILE } from '@/config/profile'
+import { useScrollReveal } from '@/composables/useScrollReveal'
 
 const { t } = useI18n()
+
+const headerRef = ref(null)
+const { isRevealed: isHeaderRevealed } = useScrollReveal(headerRef, {
+  threshold: 0.2,
+  rootMargin: '0px 0px -32px 0px',
+})
+
+const blockElements = new Map()
+const revealedBlocks = reactive(
+  Object.fromEntries(FEATURED_COMPONENTS.map((component) => [component.id, false])),
+)
+let blockObserver = null
+
+function setBlockRef(id, el) {
+  if (el) {
+    blockElements.set(id, el)
+  } else {
+    blockElements.delete(id)
+  }
+}
+
+onMounted(() => {
+  const prefersReducedMotion =
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+  if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+    FEATURED_COMPONENTS.forEach((component) => {
+      revealedBlocks[component.id] = true
+    })
+    return
+  }
+
+  blockObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        const id = entry.target.dataset.blockId
+        if (id) {
+          revealedBlocks[id] = true
+        }
+        blockObserver?.unobserve(entry.target)
+      })
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
+  )
+
+  blockElements.forEach((el) => blockObserver.observe(el))
+})
+
+onBeforeUnmount(() => {
+  if (blockObserver) {
+    blockObserver.disconnect()
+    blockObserver = null
+  }
+})
 
 // Estado local e inmutable respecto al módulo de datos: evita mutar FEATURED_COMPONENTS
 const minimizedPanels = reactive(
   Object.fromEntries(
     FEATURED_COMPONENTS.flatMap((component) =>
-      component.codes.map((panel) => [
-        `${component.id}:${panel.id}`,
-        component.initiallyMinimized,
-      ]),
+      component.codes.map((panel) => [`${component.id}:${panel.id}`, component.initiallyMinimized]),
     ),
   ),
 )
@@ -68,7 +121,7 @@ function scrollToTarget(selector) {
 <template>
   <section id="my-github" class="my-github">
     <div class="github-container container">
-      <header class="github-header">
+      <header ref="headerRef" class="github-header" :class="{ 'is-revealed': isHeaderRevealed }">
         <div class="github-header-left">
           <div class="github-eyebrow">
             <img
@@ -103,7 +156,14 @@ function scrollToTarget(selector) {
       </header>
 
       <div class="codes-container">
-        <article v-for="component in FEATURED_COMPONENTS" :key="component.id" class="code-block">
+        <article
+          v-for="component in FEATURED_COMPONENTS"
+          :key="component.id"
+          :ref="(el) => setBlockRef(component.id, el)"
+          :data-block-id="component.id"
+          class="code-block"
+          :class="{ 'is-revealed': revealedBlocks[component.id] }"
+        >
           <div class="code-block-header">
             <div class="code-block-heading">
               <div class="code-block-title-row">
@@ -202,6 +262,19 @@ function scrollToTarget(selector) {
       align-items: flex-start;
       margin-bottom: 2rem;
     }
+
+    &.is-revealed {
+      .github-eyebrow,
+      .github-title,
+      .github-repo-btn {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .title-accent-bar {
+        transform: scaleY(1);
+      }
+    }
   }
 
   .github-header-left {
@@ -225,6 +298,11 @@ function scrollToTarget(selector) {
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--p-text-muted-color, #6b7280);
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition:
+      opacity var(--motion-duration-reveal) var(--motion-ease-out),
+      transform var(--motion-duration-reveal) var(--motion-ease-out);
 
     .eyebrow-icon {
       width: 0.95rem;
@@ -246,6 +324,9 @@ function scrollToTarget(selector) {
       border-radius: 999px;
       background-color: $primary;
       flex-shrink: 0;
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform var(--motion-duration-reveal) var(--motion-ease-out) 60ms;
 
       @media (max-width: calc($sm - 1px)) {
         height: 2rem;
@@ -260,6 +341,11 @@ function scrollToTarget(selector) {
       letter-spacing: -0.025em;
       line-height: 1.1;
       color: var(--p-text-color);
+      opacity: 0;
+      transform: translate3d(-12px, 0, 0);
+      transition:
+        opacity var(--motion-duration-reveal) var(--motion-ease-out) 110ms,
+        transform var(--motion-duration-reveal) var(--motion-ease-out) 110ms;
     }
   }
 
@@ -279,13 +365,16 @@ function scrollToTarget(selector) {
     text-decoration: none;
     white-space: nowrap;
     flex-shrink: 0;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
     transition:
-      opacity 0.2s ease,
-      transform 0.2s ease,
-      filter 0.2s ease;
+      opacity var(--motion-duration-reveal) var(--motion-ease-out) 140ms,
+      transform var(--motion-duration-fast) var(--motion-ease-out),
+      filter var(--motion-duration-fast) ease;
 
     i {
       font-size: 0.92rem;
+      transition: transform var(--motion-duration-fast) var(--motion-ease-out);
     }
 
     &:hover,
@@ -293,6 +382,10 @@ function scrollToTarget(selector) {
       outline: none;
       filter: brightness(1.06);
       transform: translateY(-2px);
+
+      i {
+        transform: translate(2px, -2px);
+      }
     }
 
     @media (max-width: calc($sm - 1px)) {
@@ -319,9 +412,18 @@ function scrollToTarget(selector) {
       flex-direction: column;
       max-width: 100%;
       overflow: hidden;
+      opacity: 0;
+      transform: translate3d(0, var(--motion-distance-md), 0);
       transition:
-        border-color 0.25s ease,
-        background-color 0.25s ease;
+        opacity var(--motion-duration-reveal) var(--motion-ease-out),
+        transform var(--motion-duration-reveal) var(--motion-ease-out),
+        border-color var(--motion-duration-fast) ease,
+        background-color var(--motion-duration-fast) ease;
+
+      &.is-revealed {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
 
       @media (max-width: calc($lg - 1px)) {
         padding: 1.15rem;
@@ -417,9 +519,10 @@ function scrollToTarget(selector) {
           align-items: center;
           justify-content: center;
           transition:
-            background-color 0.2s ease,
-            border-color 0.2s ease,
-            color 0.2s ease;
+            background-color var(--motion-duration-fast) ease,
+            border-color var(--motion-duration-fast) ease,
+            color var(--motion-duration-fast) ease,
+            transform 150ms var(--motion-ease-out);
 
           i {
             font-size: 0.88rem;
@@ -431,6 +534,10 @@ function scrollToTarget(selector) {
             background-color: var(--gh-action-hover-bg);
             border-color: color-mix(in srgb, $primary 50%, var(--gh-action-border));
             color: var(--p-text-color);
+          }
+
+          &:active {
+            transform: scale(0.94);
           }
 
           @media (max-width: calc($sm - 1px)) {
@@ -462,6 +569,18 @@ function scrollToTarget(selector) {
           grid-column: 1 / -1;
         }
       }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .github-eyebrow,
+    .github-title-wrap .title-accent-bar,
+    .github-title-wrap .github-title,
+    .github-repo-btn,
+    .codes-container .code-block {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 }

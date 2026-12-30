@@ -69,8 +69,10 @@ watch(
         {{ language }}
       </div>
     </div>
-    <div v-if="hasBeenExpanded" v-show="!minimized" class="code-body">
-      <highlightjs :language="language" :code="code" />
+    <div class="code-body-wrap" :aria-hidden="minimized">
+      <div class="code-body">
+        <highlightjs v-if="hasBeenExpanded" :language="language" :code="code" />
+      </div>
     </div>
   </div>
 </template>
@@ -91,6 +93,7 @@ watch(
     padding: 0.7rem 1rem;
     background-color: var(--gh-window-bar-bg);
     border-bottom: 1px solid var(--gh-window-bar-border);
+    transition: border-color var(--motion-duration-base) var(--motion-ease-in-out);
 
     @media (max-width: calc($lg - 1px)) {
       padding: 0.6rem 0.85rem;
@@ -150,7 +153,19 @@ watch(
     }
   }
 
+  // Acordeón fluido mediante CSS Grid sin medir `scrollHeight` en JS
+  .code-body-wrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows var(--motion-duration-base) var(--motion-ease-in-out),
+      opacity var(--motion-duration-fast) ease;
+  }
+
   .code-body {
+    overflow: hidden;
+    min-height: 0;
     background-color: var(--gh-window-body-bg);
   }
 
@@ -178,7 +193,20 @@ watch(
 
   &.is-minimized {
     .code-window-bar {
-      border-bottom: 0;
+      border-bottom-color: transparent;
+    }
+
+    .code-body-wrap {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .code-window-bar,
+    .code-body-wrap {
+      transition: none;
     }
   }
 }

@@ -14,8 +14,10 @@ const { t } = useI18n()
     <ParticlesCanvas id="header-particles-js" />
 
     <div class="non-touchable-header flex-column justify-content-center pl-5">
-      <LinkedinBadge />
-      <div aria-hidden="true">
+      <div class="hero-badge-entrance">
+        <LinkedinBadge />
+      </div>
+      <div class="hero-words-reveal" aria-hidden="true">
         <HeroPaintableWords />
       </div>
     </div>
@@ -36,11 +38,53 @@ header {
   .non-touchable-header {
     display: flex;
     height: 100%;
+
+    .hero-badge-entrance {
+      animation: heroFadeUp 520ms var(--motion-ease-out) 120ms both;
+    }
+
+    // Usa clip-path + opacity sin transform para mantener intacto el bounding box de los `<canvas>`
+    .hero-words-reveal {
+      animation: heroClipReveal 620ms var(--motion-ease-out) 180ms both;
+    }
   }
 
   .touchable-header {
     display: none;
     height: 100%;
+  }
+
+  @keyframes heroFadeUp {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes heroClipReveal {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0% 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .non-touchable-header {
+      .hero-badge-entrance,
+      .hero-words-reveal {
+        animation: none;
+      }
+    }
   }
 
   @media (pointer: coarse) {

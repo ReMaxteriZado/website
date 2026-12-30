@@ -29,9 +29,11 @@ const props = defineProps({
 
 const containerRef = ref(null)
 const { isVisible } = useElementVisibility(containerRef)
+const prefersReducedMotion = ref(false)
 
 let pollInterval = null
 let particlesInstance = null
+let reducedMotionQuery = null
 
 function findParticlesInstance() {
   if (!Array.isArray(window.pJSDom)) return null
@@ -42,7 +44,7 @@ function findParticlesInstance() {
 function setAnimationRunning(running) {
   if (!particlesInstance) return
 
-  if (running) {
+  if (running && !prefersReducedMotion.value) {
     if (!particlesInstance.fn.drawAnimFrame) {
       particlesInstance.fn.vendors.draw()
     }
@@ -67,10 +69,15 @@ function destroyParticles() {
       window.cancelAnimationFrame(particlesInstance.fn.drawAnimFrame)
       particlesInstance.fn.drawAnimFrame = null
     }
+
+    const remainingInstances = Array.isArray(window.pJSDom)
+      ? window.pJSDom.filter((item) => item?.pJS !== particlesInstance)
+      : []
+
+    // `destroypJS()` de particles.js sobrescribe `window.pJSDom = null`, rompiendo futuras
+    // inicializaciones (`pJSDom.push`) y borrando referencias a otras instancias activas.
     particlesInstance.fn?.vendors?.destroypJS?.()
-    if (Array.isArray(window.pJSDom)) {
-      window.pJSDom = window.pJSDom.filter((item) => item?.pJS !== particlesInstance)
-    }
+    window.pJSDom = remainingInstances
     particlesInstance = null
   }
 }
@@ -78,6 +85,10 @@ function destroyParticles() {
 function initParticles() {
   const host = containerRef.value
   if (!host || typeof window.particlesJS !== 'function') return false
+
+  if (!Array.isArray(window.pJSDom)) {
+    window.pJSDom = []
+  }
 
   window.particlesJS(props.id, {
     particles: {
@@ -143,11 +154,20 @@ function initParticles() {
   return true
 }
 
+function handleReducedMotionChange(event) {
+  prefersReducedMotion.value = event.matches
+  setAnimationRunning(isVisible.value)
+}
+
 watch(isVisible, (visible) => {
   setAnimationRunning(visible)
 })
 
 onMounted(() => {
+  reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null
+  prefersReducedMotion.value = reducedMotionQuery?.matches ?? false
+  reducedMotionQuery?.addEventListener('change', handleReducedMotionChange)
+
   // `particles.min.js` se carga con `defer` en `index.html`; si aún no ha ejecutado, reintentamos cada 50ms
   if (!initParticles()) {
     pollInterval = setInterval(() => {
@@ -160,6 +180,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  reducedMotionQuery?.removeEventListener('change', handleReducedMotionChange)
   destroyParticles()
 })
 </script>

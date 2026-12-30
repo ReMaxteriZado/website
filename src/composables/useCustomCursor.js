@@ -28,6 +28,7 @@ export function useCustomCursor({ outerRef, innerRef }) {
   let pointerX = -100
   let pointerY = -100
   let rafId = null
+  let revalidateRafId = null
   let listenersAttached = false
 
   function applyCursorPosition() {
@@ -52,10 +53,15 @@ export function useCustomCursor({ outerRef, innerRef }) {
     const outer = outerRef.value
     if (!outer) return
 
+    const rect = el.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) {
+      releaseHover()
+      return
+    }
+
     const fitElement = el.classList.contains('hover-element-fit')
     const withoutBgElement = el.classList.contains('hover-element-without-bg')
     const gap = fitElement ? 0 : 20
-    const rect = el.getBoundingClientRect()
 
     outer.classList.add('hovering')
     outer.classList.toggle('hovering-without-bg', withoutBgElement)
@@ -82,14 +88,65 @@ export function useCustomCursor({ outerRef, innerRef }) {
     schedulePositionUpdate()
   }
 
+  /**
+   * Comprueba mediante `elementFromPoint` si el elemento acoplado sigue siendo el objetivo real
+   * bajo el puntero tras cambios de UI (apertura/cierre de modales, desmontaje, scroll o cambio
+   * de tamaño). Evita que el aro quede fijado sobre elementos ocultos o cubiertos por overlays.
+   */
+  function revalidateActiveHover() {
+    revalidateRafId = null
+    if (!activeHoverEl) return
+
+    if (!activeHoverEl.isConnected) {
+      releaseHover()
+      return
+    }
+
+    const topEl = document.elementFromPoint(pointerX, pointerY)
+    if (!topEl) {
+      releaseHover()
+      return
+    }
+
+    if (activeHoverEl === topEl || activeHoverEl.contains(topEl)) {
+      snapOuterToElement(activeHoverEl)
+      return
+    }
+
+    const nextHoverEl = topEl.closest('.hover-element')
+    if (nextHoverEl) {
+      activeHoverEl = nextHoverEl
+      snapOuterToElement(nextHoverEl)
+    } else {
+      releaseHover()
+    }
+  }
+
+  function scheduleRevalidation() {
+    if (!activeHoverEl || revalidateRafId !== null) return
+    revalidateRafId = window.requestAnimationFrame(revalidateActiveHover)
+  }
+
   function handlePointerMove(event) {
     // En portátiles táctiles híbridos ignoramos eventos táctiles/lápiz para no descolocar el cursor de ratón
     if (event.pointerType && event.pointerType !== 'mouse') return
     pointerX = event.clientX
     pointerY = event.clientY
 
-    if (activeHoverEl && !activeHoverEl.isConnected) {
-      releaseHover()
+    if (activeHoverEl) {
+      const target = event.target
+      if (
+        !activeHoverEl.isConnected ||
+        (target instanceof Node && !activeHoverEl.contains(target))
+      ) {
+        const nextHoverEl = target instanceof Element ? target.closest('.hover-element') : null
+        if (nextHoverEl) {
+          activeHoverEl = nextHoverEl
+          snapOuterToElement(nextHoverEl)
+        } else {
+          releaseHover()
+        }
+      }
     }
 
     schedulePositionUpdate()
@@ -127,16 +184,6 @@ export function useCustomCursor({ outerRef, innerRef }) {
     releaseHover()
   }
 
-  function handleScrollOrBlur() {
-    if (!activeHoverEl) return
-    // Revalida hover tras scroll o pérdida de foco sin recurrir a un MutationObserver global en document.body
-    if (!activeHoverEl.isConnected || !activeHoverEl.matches(':hover')) {
-      releaseHover()
-    } else {
-      snapOuterToElement(activeHoverEl)
-    }
-  }
-
   function attachListeners() {
     if (listenersAttached) return
     listenersAttached = true
@@ -144,9 +191,18 @@ export function useCustomCursor({ outerRef, innerRef }) {
     document.addEventListener('pointermove', handlePointerMove, { passive: true })
     document.addEventListener('pointerdown', handlePointerDown, { passive: true })
     document.addEventListener('pointerup', handlePointerUp, { passive: true })
+    document.addEventListener('pointercancel', handlePointerUp, { passive: true })
     document.addEventListener('mouseover', handleMouseOver, { passive: true })
     document.addEventListener('mouseout', handleMouseOut, { passive: true })
-    window.addEventListener('scroll', handleScrollOrBlur, { passive: true })
+    document.addEventListener('click', scheduleRevalidation, { passive: true, capture: true })
+    document.addEventListener('keydown', scheduleRevalidation, { passive: true })
+    document.addEventListener('scroll', scheduleRevalidation, { passive: true, capture: true })
+    document.addEventListener('transitionend', scheduleRevalidation, { passive: true })
+    document.addEventListener('transitioncancel', scheduleRevalidation, { passive: true })
+    document.addEventListener('animationend', scheduleRevalidation, { passive: true })
+    document.addEventListener('animationcancel', scheduleRevalidation, { passive: true })
+    window.addEventListener('resize', scheduleRevalidation, { passive: true })
+    window.addEventListener('popstate', scheduleRevalidation)
     window.addEventListener('blur', releaseHover)
   }
 
@@ -157,14 +213,27 @@ export function useCustomCursor({ outerRef, innerRef }) {
     document.removeEventListener('pointermove', handlePointerMove)
     document.removeEventListener('pointerdown', handlePointerDown)
     document.removeEventListener('pointerup', handlePointerUp)
+    document.removeEventListener('pointercancel', handlePointerUp)
     document.removeEventListener('mouseover', handleMouseOver)
     document.removeEventListener('mouseout', handleMouseOut)
-    window.removeEventListener('scroll', handleScrollOrBlur)
+    document.removeEventListener('click', scheduleRevalidation, { capture: true })
+    document.removeEventListener('keydown', scheduleRevalidation)
+    document.removeEventListener('scroll', scheduleRevalidation, { capture: true })
+    document.removeEventListener('transitionend', scheduleRevalidation)
+    document.removeEventListener('transitioncancel', scheduleRevalidation)
+    document.removeEventListener('animationend', scheduleRevalidation)
+    document.removeEventListener('animationcancel', scheduleRevalidation)
+    window.removeEventListener('resize', scheduleRevalidation)
+    window.removeEventListener('popstate', scheduleRevalidation)
     window.removeEventListener('blur', releaseHover)
 
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId)
       rafId = null
+    }
+    if (revalidateRafId !== null) {
+      window.cancelAnimationFrame(revalidateRafId)
+      revalidateRafId = null
     }
     activeHoverEl = null
   }

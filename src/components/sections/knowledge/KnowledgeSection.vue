@@ -1,13 +1,17 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SectionTitle from '@/components/ui/SectionTitle.vue'
 import { SKILLS } from '@/data/skills'
 import { useDetailModal } from '@/composables/useDetailModal'
+import { useScrollReveal } from '@/composables/useScrollReveal'
 import { getSkillIconUrl } from '@/utils/assetUrl'
 
 const { t } = useI18n()
 const { openSection } = useDetailModal()
+
+const sectionRef = ref(null)
+const { isRevealed } = useScrollReveal(sectionRef, { threshold: 0.1 })
 
 const skills = computed(() =>
   SKILLS.map((skill) => ({
@@ -20,7 +24,12 @@ const skills = computed(() =>
 </script>
 
 <template>
-  <section id="my-knowledge" class="my-knowledge">
+  <section
+    id="my-knowledge"
+    ref="sectionRef"
+    class="my-knowledge"
+    :class="{ 'is-revealed': isRevealed }"
+  >
     <div class="knowledge-container container">
       <div class="knowledge-header">
         <div class="header-text">
@@ -34,6 +43,7 @@ const skills = computed(() =>
           v-for="(skill, index) in skills"
           :key="skill.key"
           class="knowledge-card hover-element hover-element-fit hover-element-without-bg"
+          :style="{ '--reveal-delay': `${80 + index * 55}ms` }"
         >
           <div class="card-top">
             <div class="icon-badge">
@@ -94,6 +104,11 @@ const skills = computed(() =>
         font-size: 1.5rem;
         line-height: 1.65;
         color: var(--p-text-muted-color, #9ca3af);
+        opacity: 0;
+        transform: translate3d(0, var(--motion-distance-sm), 0);
+        transition:
+          opacity var(--motion-duration-reveal) var(--motion-ease-out) 110ms,
+          transform var(--motion-duration-reveal) var(--motion-ease-out) 110ms;
 
         @media (max-width: calc($lg - 1px)) {
           font-size: 1rem;
@@ -119,27 +134,57 @@ const skills = computed(() =>
 
   .knowledge-card {
     position: relative;
+    overflow: hidden;
     background-color: var(--surface-card-elevated);
     border: 1px solid var(--surface-card-border-subtle);
     border-radius: 1rem;
     padding: 1.75rem;
     display: flex;
     flex-direction: column;
+    opacity: 0;
     transition:
-      border-color 0.25s ease,
-      transform 0.25s ease,
-      background-color 0.25s ease;
+      border-color var(--motion-duration-fast) ease,
+      background-color var(--motion-duration-fast) ease;
+
+    // Línea superior de acento: evita desplazar el bounding box para mantener exacto el cursor magnético
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, $primary, color-mix(in srgb, $primary 35%, transparent));
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--motion-duration-base) var(--motion-ease-out);
+      pointer-events: none;
+    }
 
     &:hover,
     &:focus-within {
       border-color: color-mix(in srgb, $primary 45%, transparent);
 
+      &::before {
+        transform: scaleX(1);
+      }
+
       .icon-badge {
         border-color: color-mix(in srgb, $primary 40%, transparent);
+        background-color: color-mix(in srgb, $primary 8%, var(--icon-badge-bg));
+
+        .skill-icon {
+          transform: scale(1.08);
+        }
+      }
+
+      .card-number {
+        color: $primary;
+        opacity: 1;
       }
 
       .card-read-more i {
-        transform: translateX(3px);
+        transform: translateX(4px);
       }
     }
 
@@ -159,13 +204,16 @@ const skills = computed(() =>
         align-items: center;
         justify-content: center;
         padding: 0.55rem;
-        transition: border-color 0.25s ease;
+        transition:
+          border-color var(--motion-duration-fast) ease,
+          background-color var(--motion-duration-fast) ease;
 
         .skill-icon {
           width: 100%;
           height: 100%;
           object-fit: contain;
           filter: var(--icon-invert-filter);
+          transition: transform var(--motion-duration-base) var(--motion-ease-out);
         }
       }
 
@@ -177,6 +225,9 @@ const skills = computed(() =>
         letter-spacing: 0.06em;
         color: var(--p-text-muted-color, #9ca3af);
         opacity: 0.75;
+        transition:
+          color var(--motion-duration-fast) ease,
+          opacity var(--motion-duration-fast) ease;
       }
     }
 
@@ -236,8 +287,49 @@ const skills = computed(() =>
 
       i {
         font-size: 0.7rem;
-        transition: transform 0.25s ease;
+        transition: transform var(--motion-duration-fast) var(--motion-ease-out);
       }
+    }
+  }
+
+  &.is-revealed {
+    .knowledge-header .header-text .subtitle {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .knowledge-card {
+      opacity: 1;
+      animation: skillCardReveal var(--motion-duration-reveal) var(--motion-ease-out)
+        var(--reveal-delay, 0ms) backwards;
+    }
+  }
+
+  @keyframes skillCardReveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--motion-distance-md), 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .knowledge-header .header-text .subtitle,
+    .knowledge-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: none;
+    }
+
+    .knowledge-card::before,
+    .knowledge-card .icon-badge .skill-icon,
+    .knowledge-card .card-read-more i {
+      transition: none;
     }
   }
 }

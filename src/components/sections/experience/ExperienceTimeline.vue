@@ -38,6 +38,10 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  revealed: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const emit = defineEmits(['hover-change', 'select'])
@@ -195,6 +199,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="timeline"
+    :class="{ 'is-revealed': revealed }"
     :aria-label="t('experience.listLabel')"
     @pointerenter="handlePointerEnter"
     @pointermove="handlePointerMove"
@@ -247,7 +252,10 @@ onBeforeUnmount(() => {
           'is-current': exp.isPresent,
           'is-active': activeIndex === index,
         }"
-        :style="{ left: `${exp.percent}%` }"
+        :style="{
+          left: `${exp.percent}%`,
+          '--milestone-delay': `${220 + index * 90}ms`,
+        }"
         :aria-label="`${exp.company} (${exp.yearRange})`"
         @mouseenter="emit('hover-change', index)"
         @mouseleave="emit('hover-change', null)"
@@ -277,6 +285,8 @@ onBeforeUnmount(() => {
     position: relative;
     height: 1.5rem;
     margin-bottom: 1.65rem;
+    opacity: 0;
+    transition: opacity 480ms var(--motion-ease-out) 180ms;
 
     .timeline-year {
       position: absolute;
@@ -325,9 +335,11 @@ onBeforeUnmount(() => {
       top: 1.15rem;
       left: 50%;
       width: 100vw;
-      transform: translateX(-50%);
+      transform: translateX(-50%) scaleX(0);
+      transform-origin: center;
       height: 1.5px;
       background-color: color-mix(in srgb, $primary 65%, transparent);
+      transition: transform var(--motion-duration-emphasis) var(--motion-ease-out) 100ms;
     }
 
     .timeline-ticks {
@@ -336,6 +348,8 @@ onBeforeUnmount(() => {
       left: 0;
       right: 0;
       height: 0;
+      opacity: 0;
+      transition: opacity 480ms var(--motion-ease-out) 240ms;
 
       .timeline-tick {
         position: absolute;
@@ -383,11 +397,12 @@ onBeforeUnmount(() => {
         top: 2px;
         left: 50%;
         transform: translateX(-50%);
+        transform-origin: top center;
         width: 2px;
         height: 54px;
         border-radius: 999px;
         background-color: $primary;
-        opacity: 0.9;
+        opacity: 0;
         pointer-events: none;
         transition:
           height 0.25s ease,
@@ -400,6 +415,7 @@ onBeforeUnmount(() => {
         height: 10px;
         border-radius: 50%;
         background-color: $primary;
+        opacity: 0;
         pointer-events: none;
         transition: transform 0.25s ease;
       }
@@ -408,6 +424,18 @@ onBeforeUnmount(() => {
         .milestone-stem,
         .milestone-dot {
           background-color: var(--exp-accent-current);
+        }
+
+        // Pulso discreto en el nodo del empleo actual
+        .milestone-dot::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          border: 1.5px solid var(--exp-accent-current);
+          opacity: 0;
+          pointer-events: none;
+          animation: currentBeacon 2.6s ease-out infinite;
         }
       }
 
@@ -421,6 +449,100 @@ onBeforeUnmount(() => {
 
         .milestone-dot {
           transform: scale(1.25);
+        }
+      }
+    }
+  }
+
+  &.is-revealed {
+    .timeline-years,
+    .timeline-track .timeline-ticks {
+      opacity: 1;
+    }
+
+    .timeline-track {
+      .timeline-line {
+        transform: translateX(-50%) scaleX(1);
+      }
+
+      .timeline-milestone {
+        .milestone-stem {
+          opacity: 0.9;
+          animation: stemGrow 480ms var(--motion-ease-out) var(--milestone-delay, 0ms) backwards;
+        }
+
+        .milestone-dot {
+          opacity: 1;
+          animation: dotPop 420ms var(--motion-ease-out) var(--milestone-delay, 0ms) backwards;
+        }
+      }
+    }
+  }
+
+  @keyframes stemGrow {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) scaleY(0);
+    }
+
+    to {
+      opacity: 0.9;
+      transform: translateX(-50%) scaleY(1);
+    }
+  }
+
+  @keyframes dotPop {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes currentBeacon {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-years,
+    .timeline-track .timeline-ticks {
+      opacity: 1;
+      transition: none;
+    }
+
+    .timeline-track {
+      .timeline-line {
+        transform: translateX(-50%) scaleX(1);
+        transition: none;
+      }
+
+      .timeline-milestone {
+        .milestone-stem {
+          opacity: 0.9;
+          animation: none;
+        }
+
+        .milestone-dot {
+          opacity: 1;
+          animation: none;
+        }
+
+        &.is-current .milestone-dot::after {
+          animation: none;
+          display: none;
         }
       }
     }

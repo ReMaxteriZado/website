@@ -15,6 +15,7 @@ import ParticlesCanvas from '@/components/ui/ParticlesCanvas.vue'
 import { useDetailModal } from '@/composables/useDetailModal'
 import { useBodyScrollLock } from '@/composables/useBodyScrollLock'
 import { useFocusTrap } from '@/composables/useFocusTrap'
+import { useHistoryBackClose } from '@/composables/useHistoryBackClose'
 import { calculateDurationParts } from '@/utils/dateRange'
 
 const { t } = useI18n()
@@ -38,6 +39,7 @@ const modalRef = ref(null)
 const detailBodyRef = ref(null)
 
 useBodyScrollLock(isOpen)
+useHistoryBackClose(isOpen, close)
 useFocusTrap({
   containerRef: modalRef,
   isActive: isOpen,
@@ -61,10 +63,14 @@ const experienceDuration = computed(() => {
 
   const parts = []
   if (duration.years > 0) {
-    parts.push(`${duration.years} ${duration.years === 1 ? t('detailView.year') : t('detailView.years')}`)
+    parts.push(
+      `${duration.years} ${duration.years === 1 ? t('detailView.year') : t('detailView.years')}`,
+    )
   }
   if (duration.months > 0) {
-    parts.push(`${duration.months} ${duration.months === 1 ? t('detailView.month') : t('detailView.months')}`)
+    parts.push(
+      `${duration.months} ${duration.months === 1 ? t('detailView.month') : t('detailView.months')}`,
+    )
   }
 
   return parts.join(' ')
@@ -676,6 +682,35 @@ $detail-accent-hover: #f58282;
     .read-more-particles {
       animation: particlesFadeIn 0.6s ease forwards;
       animation-delay: 0.95s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .read-more-item {
+        animation: none;
+        width: 100%;
+      }
+
+      .read-more-shell {
+        animation: none;
+        opacity: 1;
+      }
+
+      .read-more-particles {
+        animation: none;
+        opacity: 0.25;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .detail-fade-enter-active,
+    .detail-fade-leave-active {
+      transition: opacity 0.12s ease;
+    }
+
+    .detail-fade-enter-from,
+    .detail-fade-leave-to {
+      transform: none;
     }
   }
 }

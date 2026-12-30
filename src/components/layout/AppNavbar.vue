@@ -22,14 +22,22 @@ const { isDark } = useTheme()
 const homeLocale = computed(() => route.params.locale || 'es')
 const navbarRef = ref(null)
 const linksTrackRef = ref(null)
+const isScrolled = ref(false)
 const linkElements = new Map()
 
 const { activeHash, selectHash } = useScrollSpy({
   sectionHashes: NAV_SECTIONS.map((link) => link.hash),
 })
 
-const { canScrollLeft, canScrollRight, hasOverflow, maskClass, updateOverflow, scrollStep, centerElement } =
-  useHorizontalOverflow(linksTrackRef)
+const {
+  canScrollLeft,
+  canScrollRight,
+  hasOverflow,
+  maskClass,
+  updateOverflow,
+  scrollStep,
+  centerElement,
+} = useHorizontalOverflow(linksTrackRef)
 
 let viewportRaf = null
 
@@ -46,6 +54,7 @@ function updateViewportPosition() {
     ? Math.floor(visualViewport.offsetTop + visualViewport.height)
     : window.innerHeight
   navEl.style.setProperty('--navbar-vv-bottom', `${viewportBottom}px`)
+  isScrolled.value = window.scrollY > 40
 }
 
 function scheduleViewportUpdate() {
@@ -68,6 +77,18 @@ function setLinkRef(hash, el) {
 function handleLinkClick(hash) {
   selectHash(hash)
   centerElement(linkElements.get(hash))
+
+  // Vue Router omite navegaciones duplicadas cuando el `hash` de la ruta no cambia;
+  // desplazamos manualmente a la sección para permitir volver a ella tras hacer scroll.
+  if (route.hash === hash) {
+    const target = document.querySelector(hash)
+    if (target) {
+      const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth'
+      target.scrollIntoView({ behavior })
+    }
+  }
 }
 
 watch(activeHash, (hash) => {
@@ -109,7 +130,7 @@ onBeforeUnmount(() => {
   <nav
     ref="navbarRef"
     class="navbar flex align-items-center lg:justify-content-end"
-    :class="{ 'is-dark': isDark }"
+    :class="{ 'is-dark': isDark, 'is-scrolled': isScrolled }"
   >
     <button
       v-show="hasOverflow"
@@ -177,15 +198,30 @@ onBeforeUnmount(() => {
   right: 1rem;
   left: 1rem;
   z-index: $navbar-z-index;
+  border: 1px solid transparent;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 8px 32px 0 rgba(black, 0.1);
   border-radius: 10px;
+  transition:
+    background-color var(--motion-duration-base) var(--motion-ease-out),
+    border-color var(--motion-duration-base) var(--motion-ease-out),
+    box-shadow var(--motion-duration-base) var(--motion-ease-out);
+
+  @media (min-width: $lg) {
+    &.is-scrolled {
+      background-color: var(--navbar-scrolled-bg);
+      border-color: var(--navbar-scrolled-border);
+      box-shadow: 0 12px 32px 0 rgba(black, 0.14);
+    }
+  }
 
   .nav-arrow {
     display: none;
   }
 
   .link {
+    position: relative;
     height: 50px;
     font-family: $font-mono;
     font-size: 0.92rem;
@@ -193,6 +229,35 @@ onBeforeUnmount(() => {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--p-primary-color);
+
+    @media (min-width: $lg) {
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0.85rem;
+        right: 0.85rem;
+        bottom: 0.55rem;
+        height: 2px;
+        border-radius: 999px;
+        background-color: $primary;
+        opacity: 0;
+        transform: scaleX(0);
+        transform-origin: center;
+        transition:
+          transform var(--motion-duration-fast) var(--motion-ease-out),
+          opacity var(--motion-duration-fast) ease;
+      }
+
+      &:hover::after {
+        opacity: 0.45;
+        transform: scaleX(0.5);
+      }
+
+      &.is-active::after {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
   }
 
   .theme-toggle {
