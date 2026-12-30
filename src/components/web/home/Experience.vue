@@ -185,7 +185,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div id="experience" class="experience flex flex-column align-items-center">
+  <div id="experience" class="experience section-alt-bg flex flex-column align-items-center">
     <div
       ref="titleRef"
       class="title-wrapper flex justify-content-center align-items-center px-3 py-2"
@@ -244,7 +244,7 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .experience {
-  margin: 15rem 0;
+  padding: 15rem 0 25rem 0;
 
   .title-wrapper {
     position: relative;
@@ -304,6 +304,8 @@ onUnmounted(() => {
     }
   }
 
+  $main-opacity: .5;
+
   .timeline {
     margin-top: 10rem;
     position: relative;
@@ -317,7 +319,7 @@ onUnmounted(() => {
       height: 2px;
       width: 100%;
       background-color: $primary;
-      opacity: 0.2;
+      opacity:$main-opacity;
     }
 
     .timeline-wrapper {
@@ -340,7 +342,7 @@ onUnmounted(() => {
           height: 1rem;
           width: 2px;
           background-color: $primary;
-          opacity: 0.2;
+          opacity: $main-opacity;
           transition: height 0.15s ease;
         }
       }
@@ -361,9 +363,10 @@ onUnmounted(() => {
           border-radius: 0.25rem;
 
           &.timeline-labels-year {
-            background-color: var(--p-content-background, white);
+            background-color: $section-alt-bg;
             color: $secondary;
             bottom: calc(100% + 0.75rem);
+            transition: background-color 0.3s ease;
           }
 
           &.timeline-labels-company {

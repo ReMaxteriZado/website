@@ -1,58 +1,57 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import ClonedCard from '@/components/web/partials/ClonedCard.vue'
+import { useStore } from 'vuex'
+import SectionTitle from '@/components/web/partials/SectionTitle.vue'
 
 const { t } = useI18n()
+const store = useStore()
+
 const skillDefinitions = [
   {
-    label: 'Vue.JS',
+    number: '01',
+    label: 'Vue 3',
     key: 'vue',
     image: 'vue.png',
   },
   {
+    number: '02',
     label: 'JavaScript',
     key: 'javascript',
     image: 'js.png',
   },
   {
-    label: 'SASS',
-    key: 'sass',
-    image: 'sass.png',
-  },
-  {
+    number: '03',
     label: 'CSS3',
     key: 'css',
     image: 'css3.png',
   },
   {
+    number: '04',
     label: 'HTML5',
     key: 'html',
     image: 'html5.png',
   },
   {
+    number: '05',
+    label: 'SASS',
+    key: 'sass',
+    image: 'sass.png',
+  },
+  {
+    number: '06',
     label: 'Git',
     key: 'git',
     image: 'git.png',
   },
 ]
+
 const skills = computed(() =>
-  skillDefinitions.map((skill) => ({ ...skill, description: t(`skills.${skill.key}`) })),
+  skillDefinitions.map((skill) => ({
+    ...skill,
+    description: t(`skills.${skill.key}`),
+  })),
 )
-const clonedCardRef = ref(null)
-const randomizedSkills = computed(() => shuffle([...skills.value, ...skills.value]))
-
-async function handleExpandSkill(event, skill) {
-  clonedCardRef.value.expandSkill(event, skill)
-}
-
-function shuffle(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[array[i], array[j]] = [array[j], array[i]]
-  }
-  return array
-}
 
 function getImageUrl(imageName, fromCropped = false) {
   return new URL(
@@ -60,135 +59,210 @@ function getImageUrl(imageName, fromCropped = false) {
     import.meta.url,
   ).href
 }
+
+function openReadMore(skill) {
+  store.commit('setReadMore', {
+    ...skill,
+    getImageUrl,
+  })
+}
 </script>
 
 <template>
-  <div
-    id="my-knowledge"
-    class="my-knowledge flex align-items-center justify-content-center flex-column"
-  >
-    <ClonedCard ref="clonedCardRef" :get-image-url="getImageUrl" />
-    <h2 class="title">{{ t('home.knowledgeTitle') }}</h2>
-    <div class="carousel-container">
-      <template v-for="rowIndex in 4" :key="rowIndex">
-        <div class="carousel odd-carousel">
-          <div v-for="groupIndex in 4" :key="groupIndex" class="group">
-            <div
-              v-for="(skill, index) in skills"
-              :key="index"
-              class="card"
-              @click="($event) => handleExpandSkill($event, skill)"
-            >
-              <img :src="getImageUrl(skill.image)" width="150px" :alt="skill.label" />
-            </div>
-          </div>
+  <section id="my-knowledge" class="my-knowledge">
+    <div class="knowledge-container">
+      <div class="knowledge-header">
+        <div class="header-text">
+          <SectionTitle :title="t('home.knowledgeTitle')" class="mb-3" />
+          <p class="subtitle">{{ t('home.knowledgeSubtitle') }}</p>
         </div>
-        <div class="carousel even-carousel">
-          <div v-for="groupIndex in 3" :key="groupIndex" class="group">
-            <div
-              v-for="(skill, index) in randomizedSkills"
-              :key="index"
-              class="card"
-              @click="($event) => handleExpandSkill($event, skill)"
-            >
-              <img :src="getImageUrl(skill.image)" width="150px" :alt="skill.label" />
+      </div>
+
+      <div class="knowledge-grid">
+        <article
+          v-for="skill in skills"
+          :key="skill.key"
+          class="knowledge-card hover-element hover-element-fit hover-element-without-bg"
+          tabindex="0"
+          role="button"
+          @click="openReadMore(skill)"
+          @keydown.enter.prevent="openReadMore(skill)"
+          @keydown.space.prevent="openReadMore(skill)"
+        >
+          <div class="card-top">
+            <div class="icon-badge">
+              <img :src="getImageUrl(skill.image)" :alt="skill.label" class="skill-icon" />
             </div>
+            <span class="card-number">{{ skill.number }}</span>
           </div>
-        </div>
-      </template>
+
+          <h3 class="card-title">{{ skill.label }}</h3>
+          <p class="card-description">{{ skill.description }}</p>
+
+          <span class="card-read-more">
+            <span>{{ t('home.readMore') }}</span>
+            <i class="pi pi-arrow-right"></i>
+          </span>
+        </article>
+      </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style lang="scss" scoped>
 .my-knowledge {
-  background-color: black;
-  color: white;
-  overflow: hidden;
-  position: relative;
-  height: 100vh;
+  padding: 10rem 2rem;
 
-  .title {
-    font-size: 3rem;
-    margin: 0;
-    position: relative;
-    z-index: $my-knowledge-title-z-index;
-    text-shadow: 0 0 10px black;
+
+  .knowledge-header {
+    margin-bottom: 3rem;
+
+    .header-text {
+      max-width: 44rem;
+
+      .subtitle {
+        margin: 0;
+        font-size: 1.5rem;
+        line-height: 1.65;
+        color: var(--p-text-muted-color, #9ca3af);
+      }
+    }
   }
 
-  .carousel-container {
-    width: calc(75vw + 75vh);
-    position: absolute;
-    transform: rotate(45deg);
+  .knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    position: relative;
 
-    .carousel {
+    @media (max-width: calc($lg - 1px)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: calc($sm - 1px)) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .knowledge-card {
+    background-color: var(--p-surface-50, #f8fafc);
+    border: 1px solid var(--p-content-border-color, rgba(0, 0, 0, 0.08));
+    border-radius: 1rem;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    transition:
+      border-color 0.25s ease,
+      transform 0.25s ease,
+      background-color 0.25s ease;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      border-color: color-mix(in srgb, $primary 45%, transparent);
+      transform: translateY(-3px);
+
+      .icon-badge {
+        border-color: color-mix(in srgb, $primary 40%, transparent);
+      }
+
+      .card-read-more {
+        color: $primary;
+
+        i {
+          transform: translateX(3px);
+        }
+      }
+    }
+
+    .card-top {
       display: flex;
-      overflow-x: hidden;
-      margin-bottom: 1rem;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
 
-      .group {
+      .icon-badge {
+        width: 2.85rem;
+        height: 2.85rem;
+        border-radius: 0.65rem;
+        background-color: rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.08);
         display: flex;
-        flex-shrink: 0;
         align-items: center;
         justify-content: center;
-        gap: 1rem;
-        padding-right: 1rem;
+        padding: 0.55rem;
+        transition: border-color 0.25s ease;
 
-        .card {
-          width: 22rem;
-          flex-shrink: 0;
-          aspect-ratio: 1;
-          background-color: #333;
-          border-radius: 0.5rem;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          font-size: 2rem;
-          filter: blur(3px);
-
-          &:hover {
-            filter: blur(0);
-            background-color: $primary;
-            transition:
-              filter 0.3s,
-              background-color 0.3s;
-          }
+        .skill-icon {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          filter: invert(1);
         }
       }
 
-      &::-webkit-scrollbar {
-        display: none;
+      .card-number {
+        font-size: 0.8rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.04em;
+        color: var(--p-text-muted-color, #9ca3af);
+        opacity: 0.7;
       }
+    }
 
-      &.odd-carousel {
-        .group {
-          animation: odd-spin 50s linear infinite;
+    .card-title {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--p-text-color);
+    }
 
-          @keyframes odd-spin {
-            from {
-              translate: 0;
-            }
+    .card-description {
+      margin: 0;
+      font-size: 0.925rem;
+      line-height: 1.65;
+      color: var(--p-text-muted-color, #6b7280);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
 
-            to {
-              translate: -100%;
-            }
-          }
-        }
+    .card-read-more {
+      margin-top: auto;
+      padding-top: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--p-text-muted-color, #6b7280);
+      transition: color 0.25s ease;
+
+      i {
+        font-size: 0.7rem;
+        transition: transform 0.25s ease;
       }
+    }
+  }
+}
+</style>
 
-      &.even-carousel {
-        .group {
-          animation: even-spin 90s linear infinite;
+<style lang="scss">
+.app-dark {
+  #my-knowledge {
+    .knowledge-card {
+      background-color: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.08);
 
-          @keyframes even-spin {
-            from {
-              translate: -100%;
-            }
+      .icon-badge {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.09);
 
-            to {
-              translate: 0;
-            }
-          }
+        .skill-icon {
+          filter: none;
         }
       }
     }

@@ -1,0 +1,55 @@
+<script setup>
+defineProps({
+  title: {
+    type: String,
+    default: '',
+  },
+  tag: {
+    type: String,
+    default: 'h2',
+  },
+})
+</script>
+
+<template>
+  <div class="section-title">
+    <span class="vertical-line" aria-hidden="true"></span>
+    <component :is="tag" class="title">
+      <slot>{{ title }}</slot>
+    </component>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+
+  .vertical-line {
+    width: 8px;
+    height: 5rem;
+    flex-shrink: 0;
+    z-index: 1;
+    background-color: $primary;
+
+    @media (max-width: calc($sm - 1px)) {
+      width: 6px;
+      height: 3.25rem;
+    }
+  }
+
+  .title {
+    margin: 0;
+    font-size: 4rem;
+    font-weight: bold;
+    line-height: 1.1;
+    color: var(--p-text-color);
+
+    @media (max-width: calc($sm - 1px)) {
+      font-size: 2.5rem;
+    }
+  }
+}
+</style>

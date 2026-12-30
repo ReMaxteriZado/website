@@ -22,10 +22,34 @@ const messages = {
       scrollDown: 'Scroll down',
       aboutTitle: 'Sobre mí',
       aboutParagraphs: [
-        'Soy desarrollador FrontEnd con conocimientos avanzados en VueJS 3, JS, SASS y animaciones. Me especializo en maquetación web, responsive y animaciones, y me gustaría orientar mi carrera en esa dirección.',
-        'Me considero una persona responsable, trabajadora y con muchas ganas de aprender.',
+        'Soy desarrollador FrontEnd, con sólidos conocimientos en Vue 3, JavaScript, SASS y animaciones web. Estoy especializado en maquetación y desarrollo de interfaces responsive, así como en la creación de experiencias visuales dinámicas y atractivas. Mi objetivo es seguir creciendo profesionalmente y orientar mi carrera hacia estas áreas.',
+        'Me considero una persona responsable, comprometida y proactiva, con una gran motivación por aprender, afrontar nuevos retos y seguir ampliando mis conocimientos.',
+      ],
+      aboutKnowledge: [
+        {
+          title: 'Vue 3',
+          description:
+            'Arquitectura de componentes reactivos con Composition API y código mantenible.',
+        },
+        {
+          title: 'Maquetación',
+          description:
+            'Diseño responsive con CSS Grid, Flexbox y SASS orientado al detalle visual.',
+        },
+        {
+          title: 'Animaciones',
+          description:
+            'Microinteracciones fluidas, transiciones SVG/Canvas y respuesta táctil.',
+        },
+        {
+          title: 'JavaScript',
+          description:
+            'Desarrollo moderno con ES6+, código limpio y enfoque en rendimiento y escalabilidad.',
+        },
       ],
       knowledgeTitle: 'Mis conocimientos',
+      knowledgeSubtitle:
+        'Tecnologías principales con las que construyo interfaces rápidas, accesibles y con animaciones cuidadas.',
       experienceTitle: 'Experiencia',
       backToTop: 'Volver arriba',
       close: 'Cerrar',
@@ -49,11 +73,11 @@ const messages = {
       gesein: {
         role: 'Desarrollador Front End',
         description:
-          'Actualmente trabajo a tiempo completo como desarrollador frontend, utilizando tecnologías como VueJS 3, JS y SCSS. Utilizo metodologías Agile y Scrum para desarrollar los distintos proyectos en los que trabajo.',
+          'Actualmente trabajo a tiempo completo como desarrollador frontend, utilizando tecnologías como Vue 3, JS y SCSS. Utilizo metodologías Agile y Scrum para desarrollar los distintos proyectos en los que trabajo.',
       },
     },
     skills: {
-      vue: 'Tengo experiencia sólida con VueJS 3, creando interfaces de usuario dinámicas y basadas en componentes para aplicaciones web modernas. Trabajo con datos reactivos, propiedades computadas, hooks del ciclo de vida y gestión del estado para crear soluciones escalables y mantenibles. Me centro en componentes reutilizables, una separación clara de responsabilidades y una comunicación eficiente entre componentes. También integro APIs, gestiono flujos de datos asincrónicos y optimizo el rendimiento. VueJS 3 me permite crear interfaces rápidas y fáciles de usar manteniendo un código limpio y una arquitectura estructurada para proyectos a largo plazo.',
+      vue: 'Tengo experiencia sólida con Vue 3, creando interfaces de usuario dinámicas y basadas en componentes para aplicaciones web modernas. Trabajo con datos reactivos, propiedades computadas, hooks del ciclo de vida y gestión del estado para crear soluciones escalables y mantenibles. Me centro en componentes reutilizables, una separación clara de responsabilidades y una comunicación eficiente entre componentes. También integro APIs, gestiono flujos de datos asincrónicos y optimizo el rendimiento. Vue 3 me permite crear interfaces rápidas y fáciles de usar manteniendo un código limpio y una arquitectura estructurada para proyectos a largo plazo.',
       javascript:
         'Tengo más de cinco años de experiencia trabajando con JavaScript, utilizándolo como lenguaje principal para crear aplicaciones web modernas. Me manejo con las funcionalidades de ES6+, la programación asincrónica y las arquitecturas orientadas a eventos. Mi trabajo incluye manipulación del DOM, gestión del estado, integración de APIs y optimización del rendimiento. Me centro en escribir código limpio, legible y escalable que sea fácil de mantener. JavaScript me ha permitido adaptarme rápidamente a nuevos frameworks y herramientas, comprender el comportamiento del navegador y crear soluciones interactivas, eficientes y centradas en el usuario.',
       sass: 'Utilizo SASS para escribir hojas de estilos más estructuradas, escalables y mantenibles. Gracias a variables, mixins, funciones y anidamiento mantengo los estilos consistentes y fáciles de gestionar en proyectos grandes. SASS me permite implementar sistemas de diseño de forma eficiente y reducir la repetición en las bases de código CSS. Organizo los estilos siguiendo arquitecturas claras, lo que facilita la colaboración con otros desarrolladores. Mi experiencia con SASS ayuda a acelerar el desarrollo, mejorar la legibilidad y mantener los estilos flexibles y fáciles de ampliar.',
@@ -90,10 +114,34 @@ const messages = {
       scrollDown: 'Scroll down',
       aboutTitle: 'About me',
       aboutParagraphs: [
-        'I am a FrontEnd developer with advanced knowledge in VueJS 3, JS, SASS and animations. I specialize in web layout, responsive design and animations, and I would like to focus my career in that direction.',
-        'I consider myself a responsible, hardworking and eager to learn person.',
+        'I am a Front-End Developer with strong knowledge of Vue 3, JavaScript, SASS, and web animations. I specialize in web layout development, responsive design, and creating engaging visual experiences through animations. My goal is to continue developing professionally and build my career in these areas.',
+        'I consider myself a responsible, dedicated, and proactive person, with a strong willingness to learn, take on new challenges, and continuously expand my skills and knowledge.',
+      ],
+      aboutKnowledge: [
+        {
+          title: 'Vue 3',
+          description:
+            'Reactive component architecture with Composition API and maintainable code.',
+        },
+        {
+          title: 'Layout',
+          description:
+            'Responsive design with CSS Grid, Flexbox and SASS focused on visual detail.',
+        },
+        {
+          title: 'Animations',
+          description:
+            'Smooth micro-interactions, SVG/Canvas transitions and tactile feedback.',
+        },
+        {
+          title: 'JavaScript',
+          description:
+            'Modern ES6+ development, clean code and a focus on performance and scalability.',
+        },
       ],
       knowledgeTitle: 'My Knowledge',
+      knowledgeSubtitle:
+        'Core technologies I use to build fast, accessible interfaces with refined animations.',
       experienceTitle: 'Experience',
       backToTop: 'Back to top',
       close: 'Close',
@@ -117,11 +165,11 @@ const messages = {
       gesein: {
         role: 'Front End Developer',
         description:
-          'I am currently working full time as a frontend developer, using technologies such as VueJS 3, JS and SCSS. I use Agile and Scrum methodologies to develop the various projects I work on.',
+          'I am currently working full time as a frontend developer, using technologies such as Vue 3, JS and SCSS. I use Agile and Scrum methodologies to develop the various projects I work on.',
       },
     },
     skills: {
-      vue: 'I have solid experience with VueJS 3, building dynamic, component-based user interfaces for modern web applications. I work with reactive data, computed properties, lifecycle hooks and state management to create scalable and maintainable solutions. I focus on reusable components, clean separation of concerns and efficient communication between components. I also integrate APIs, handle asynchronous data flows and optimize performance. VueJS 3 allows me to deliver fast, user-friendly interfaces while maintaining clean code and a structured architecture suitable for long-term projects.',
+      vue: 'I have solid experience with Vue 3, building dynamic, component-based user interfaces for modern web applications. I work with reactive data, computed properties, lifecycle hooks and state management to create scalable and maintainable solutions. I focus on reusable components, clean separation of concerns and efficient communication between components. I also integrate APIs, handle asynchronous data flows and optimize performance. Vue 3 allows me to deliver fast, user-friendly interfaces while maintaining clean code and a structured architecture suitable for long-term projects.',
       javascript:
         'I have over five years of experience working with JavaScript, using it as the core language for building modern web applications. I am comfortable with ES6+ features, asynchronous programming and event-driven architectures. My work includes DOM manipulation, state management, API integration and performance optimization. I focus on writing clean, readable and scalable code that is easy to maintain over time. JavaScript has allowed me to adapt quickly to new frameworks and tools, understand browser behavior in depth and deliver interactive, efficient and user-focused solutions.',
       sass: 'I use SASS to write more structured, scalable and maintainable stylesheets. By leveraging variables, mixins, functions, partials and nesting, I keep styles consistent and easy to manage across large projects. SASS allows me to implement design systems efficiently and reduce repetition in CSS codebases. I organize styles following clear architectures, making collaboration with other developers smoother. My experience with SASS helps speed up development, improve readability and ensure that styling remains flexible and easy to extend as projects grow and evolve.',

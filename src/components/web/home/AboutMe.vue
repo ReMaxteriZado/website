@@ -1,66 +1,109 @@
 <script setup>
-import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import SectionTitle from '@/components/web/partials/SectionTitle.vue'
 
 const { t } = useI18n()
 
-let rafId = null
-const verticalLineWidth = ref(0)
-
-function listenTitleHover() {
-  const title = document.querySelector('#about-me .about-me-title')
-
-  if (!title) return
-
-  title.addEventListener('mouseenter', () => {
-    cancelAnimationFrame(rafId)
-
-    function expandStep() {
-      const remaining = 100 - verticalLineWidth.value
-      if (remaining < 0.2) {
-        verticalLineWidth.value = 100
-        return
-      }
-      verticalLineWidth.value += remaining * 0.1
-      rafId = requestAnimationFrame(expandStep)
-    }
-
-    rafId = requestAnimationFrame(expandStep)
-  })
-
-  title.addEventListener('mouseleave', () => {
-    cancelAnimationFrame(rafId)
-
-    function collapseStep() {
-      const remaining = verticalLineWidth.value
-      if (remaining < 0.2) {
-        verticalLineWidth.value = 0
-        return
-      }
-      verticalLineWidth.value -= remaining * 0.1
-      rafId = requestAnimationFrame(collapseStep)
-    }
-
-    rafId = requestAnimationFrame(collapseStep)
-  })
-}
-
-onMounted(() => {
-  listenTitleHover()
-})
+const knowledgeSection = [
+  {
+    icon: 'cube',
+    title: 'home.aboutKnowledge[0].title',
+    description: 'home.aboutKnowledge[0].description',
+  },
+  {
+    icon: 'responsive',
+    title: 'home.aboutKnowledge[1].title',
+    description: 'home.aboutKnowledge[1].description',
+  },
+  {
+    icon: 'motion',
+    title: 'home.aboutKnowledge[2].title',
+    description: 'home.aboutKnowledge[2].description',
+  },
+  {
+    icon: 'code',
+    title: 'home.aboutKnowledge[3].title',
+    description: 'home.aboutKnowledge[3].description',
+  },
+]
 </script>
 
 <template>
-  <div id="about-me" class="about-me">
-    <div class="about-me-title">
-      <div class="vertical-line" :style="{ width: verticalLineWidth + '%' }">
-        <div class="title vertical-line-title">{{ t('home.aboutTitle') }}</div>
+  <div id="about-me" class="about-me section-alt-bg grid grid-nogutter align-items-center">
+    <div class="col-12 md:col-6 md:pr-5">
+      <SectionTitle :title="t('home.aboutTitle')" />
+      <div class="about-me-content mt-5">
+        <span>{{ t('home.aboutParagraphs[0]') }}</span>
+        <span>{{ t('home.aboutParagraphs[1]') }}</span>
       </div>
-      <div class="title">{{ t('home.aboutTitle') }}</div>
     </div>
-    <div class="about-me-content mt-5">
-      <span>{{ t('home.aboutParagraphs[0]') }}</span>
-      <span>{{ t('home.aboutParagraphs[1]') }}</span>
+    <div class="col-12 md:col-6 mt-5 md:mt-0 md:pl-4">
+      <div class="knowledge-grid">
+        <div v-for="(item, index) in knowledgeSection" :key="index" class="knowledge-card">
+          <div class="knowledge-icon">
+            <svg
+              v-if="item.icon === 'cube'"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+              />
+              <path d="m3.3 7 8.7 5 8.7-5" />
+              <path d="M12 22V12" />
+            </svg>
+            <svg
+              v-else-if="item.icon === 'responsive'"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" />
+              <path d="M10 19v-3.96 3.15" />
+              <path d="M7 19h5" />
+              <rect width="6" height="10" x="16" y="12" rx="2" />
+            </svg>
+            <svg
+              v-else-if="item.icon === 'motion'"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="9.5" cy="14.5" r="5" />
+              <circle cx="12" cy="12" r="5" />
+              <circle cx="14.5" cy="9.5" r="5" />
+            </svg>
+            <svg
+              v-else
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </div>
+          <h3 class="knowledge-title">{{ t(item.title) }}</h3>
+          <p class="knowledge-description">{{ t(item.description) }}</p>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -69,48 +112,82 @@ onMounted(() => {
 .about-me {
   padding: 15rem 2rem;
 
-  .about-me-title {
-    width: 23rem;
-    height: 5rem;
-    position: relative;
-
-    .vertical-line {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0;
-      height: 5rem;
-      z-index: 1;
-      border-right: 7px solid $primary;
-
-      .vertical-line-title {
-        overflow: hidden;
-        z-index: 0;
-        color: $primary;
-      }
-    }
-
-    .title {
-      position: absolute;
-      top: 0;
-      left: calc(7px + 1rem);
-      height: 100%;
-      width: calc(100% - 7px - 1rem);
-      font-size: 4rem;
-      font-weight: bold;
-      white-space: nowrap;
-      z-index: 0;
-    }
-  }
-
   .about-me-content {
     font-size: 1.6rem;
     line-height: 2.4rem;
-    max-width: 80vw;
 
     span {
       display: block;
       margin-bottom: 1.25rem;
+    }
+  }
+
+  .knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+
+    @media (max-width: calc($sm - 1px)) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .knowledge-card {
+    background-color: var(--p-surface-50, #f8fafc);
+    border: 1px solid var(--p-content-border-color, rgba(0, 0, 0, 0.08));
+    border-radius: 1rem;
+    padding: 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    transition:
+      border-color 0.25s ease,
+      transform 0.25s ease,
+      background-color 0.25s ease;
+
+    &:hover {
+      border-color: color-mix(in srgb, $primary 45%, transparent);
+      transform: translateY(-2px);
+    }
+
+    .knowledge-icon {
+      color: $primary;
+      width: 1.85rem;
+      height: 1.85rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      svg {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .knowledge-title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--p-text-color);
+      margin: 0 0 0.85rem 0;
+      line-height: 1.3;
+    }
+
+    .knowledge-description {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--p-text-muted-color, #9ca3af);
+      margin: 0;
+    }
+  }
+}
+</style>
+
+<style lang="scss">
+.app-dark {
+  #about-me {
+    .knowledge-card {
+      background-color: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.08);
     }
   }
 }

@@ -1,5 +1,18 @@
 @use 'forms';
 
+:root {
+  --section-alt-bg: var(--p-surface-100, #f1f5f9);
+}
+
+.app-dark {
+  --section-alt-bg: #111318;
+}
+
+.section-alt-bg {
+  background-color: var(--section-alt-bg);
+  transition: background-color 0.3s ease;
+}
+
 * {
   cursor: none;
 }

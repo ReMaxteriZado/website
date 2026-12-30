@@ -1,105 +1,174 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+
+const BRUSH_SIZE = 100
+const BRUSH_RADIUS = BRUSH_SIZE / 2
+const BRUSH_COLOR = '#ef4444'
+
+const LETTER_WIDTHS = {
+  F: 93,
+  R: 110,
+  O: 128.001,
+  N: 116,
+  T: 118,
+  E: 94,
+  D: 112,
+  V: 130,
+  L: 92,
+  P: 106
+}
 
 const { tm } = useI18n()
 const words = computed(() => tm('header.words'))
 const splittedWords = computed(() => words.value.map((word) => word.split('')))
+const canvasRefs = ref([])
+
+function getLetterWidth(letter) {
+  return LETTER_WIDTHS[letter] ?? 0
+}
+
+let cachedCanvases = []
+let groupBounds = null
+let rectsDirty = true
+let lastPos = null
+let pendingPoints = []
+let rafId = null
+
+function updateCachedRects() {
+  rectsDirty = false
+  let minLeft = Infinity
+  let maxRight = -Infinity
+  let minTop = Infinity
+  let maxBottom = -Infinity
+
+  cachedCanvases = canvasRefs.value
+    .filter(Boolean)
+    .map((canva) => {
+      const rect = canva.getBoundingClientRect()
+      if (rect.left < minLeft) minLeft = rect.left
+      if (rect.right > maxRight) maxRight = rect.right
+      if (rect.top < minTop) minTop = rect.top
+      if (rect.bottom > maxBottom) maxBottom = rect.bottom
+
+      return {
+        ctx: canva.getContext('2d'),
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom
+      }
+    })
+
+  groupBounds =
+    cachedCanvases.length > 0
+      ? {
+          left: minLeft - BRUSH_RADIUS,
+          right: maxRight + BRUSH_RADIUS,
+          top: minTop - BRUSH_RADIUS,
+          bottom: maxBottom + BRUSH_RADIUS
+        }
+      : null
+}
+
+function markRectsDirty() {
+  rectsDirty = true
+  lastPos = null
+}
+
+function resetLastPos() {
+  lastPos = null
+}
+
+function drawSegment(prevX, prevY, currX, currY) {
+  if (!groupBounds) return
+
+  const minX = Math.min(prevX, currX) - BRUSH_RADIUS
+  const maxX = Math.max(prevX, currX) + BRUSH_RADIUS
+  const minY = Math.min(prevY, currY) - BRUSH_RADIUS
+  const maxY = Math.max(prevY, currY) + BRUSH_RADIUS
+
+  if (
+    maxX < groupBounds.left ||
+    minX > groupBounds.right ||
+    maxY < groupBounds.top ||
+    minY > groupBounds.bottom
+  ) {
+    return
+  }
+
+  for (let i = 0; i < cachedCanvases.length; i++) {
+    const item = cachedCanvases[i]
+    if (maxX < item.left || minX > item.right || maxY < item.top || minY > item.bottom) {
+      continue
+    }
+
+    const { ctx } = item
+    const x1 = prevX - item.left
+    const y1 = prevY - item.top
+    const x2 = currX - item.left
+    const y2 = currY - item.top
+
+    ctx.beginPath()
+    if (x1 === x2 && y1 === y2) {
+      ctx.fillStyle = BRUSH_COLOR
+      ctx.arc(x2, y2, BRUSH_RADIUS, 0, Math.PI * 2)
+      ctx.fill()
+    } else {
+      ctx.lineWidth = BRUSH_SIZE
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = BRUSH_COLOR
+      ctx.moveTo(x1, y1)
+      ctx.lineTo(x2, y2)
+      ctx.stroke()
+    }
+  }
+}
+
+function flushDraw() {
+  rafId = null
+
+  if (rectsDirty) {
+    updateCachedRects()
+  }
+
+  const points = pendingPoints
+  pendingPoints = []
+
+  for (let i = 0; i < points.length; i++) {
+    const curr = points[i]
+    const prev = lastPos ?? curr
+    drawSegment(prev.x, prev.y, curr.x, curr.y)
+    lastPos = curr
+  }
+}
+
+function handleMouseMove(e) {
+  pendingPoints.push({ x: e.clientX, y: e.clientY })
+  if (rafId === null) {
+    rafId = requestAnimationFrame(flushDraw)
+  }
+}
 
 onMounted(() => {
-  // Split words into letters
-  const letters = words.value.join('').split('')
+  updateCachedRects()
+  window.addEventListener('mousemove', handleMouseMove, { passive: true })
+  document.addEventListener('mouseleave', resetLastPos)
+  window.addEventListener('blur', resetLastPos)
+  window.addEventListener('scroll', markRectsDirty, { passive: true })
+  window.addEventListener('resize', markRectsDirty, { passive: true })
+})
 
-  // Remove duplicates
-  const uniqueLetters = [...new Set(letters)]
-
-  uniqueLetters.forEach((letter) => {
-    let width = 0
-
-    switch (letter) {
-      case 'F':
-        width = 93
-        break
-      case 'R':
-        width = 110
-        break
-      case 'O':
-        width = 128.001
-        break
-      case 'N':
-        width = 116
-        break
-      case 'T':
-        width = 118
-        break
-      case 'E':
-        width = 94
-        break
-      case 'D':
-        width = 112
-        break
-      case 'V':
-        width = 130
-        break
-      case 'L':
-        width = 92
-        break
-      case 'P':
-        width = 106
-        break
-      default:
-        width = 0
-        break
-    }
-
-    const canvas = document.querySelectorAll(`.${letter}`)
-
-    canvas.forEach((canva) => {
-      canva.width = width
-    })
-  })
-
-  const canvas = document.querySelectorAll('canvas')
-
-  canvas.forEach((canva) => {
-    const ctx = canva.getContext('2d')
-
-    let painting = false
-
-    // Start painting when the mouse is pressed
-    canva.addEventListener('mouseenter', startPosition)
-    // Stop painting when the mouse is released
-    canva.addEventListener('mouseleave', endPosition)
-    // Keep painting while the mouse is moving and pressed
-    canva.addEventListener('mousemove', draw)
-
-    function startPosition(e) {
-      painting = true
-      draw(e) // Draw immediately when mouse is pressed
-    }
-
-    function endPosition() {
-      painting = false
-      ctx.beginPath() // Reset the path
-    }
-
-    function draw(e) {
-      if (!painting) return
-
-      // Recalcular el rect en cada dibujo para tener coordenadas actualizadas
-      const rect = canva.getBoundingClientRect()
-
-      ctx.lineWidth = 100 // Brush size
-      ctx.lineCap = 'round' // Smooth edges
-      ctx.strokeStyle = '#ef4444' // Brush color
-
-      // Draw line from previous position to the current mouse position
-      ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top)
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top)
-    }
-  })
+onUnmounted(() => {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+  window.removeEventListener('mousemove', handleMouseMove)
+  document.removeEventListener('mouseleave', resetLastPos)
+  window.removeEventListener('blur', resetLastPos)
+  window.removeEventListener('scroll', markRectsDirty)
+  window.removeEventListener('resize', markRectsDirty)
 })
 </script>
 
@@ -108,7 +177,12 @@ onMounted(() => {
     <div class="word flex gap-3 border-round-2xl mb-5">
       <template v-for="(letter, index2) in word" :key="index2">
         <div class="canvas-container">
-          <canvas :class="letter" height="160"> </canvas>
+          <canvas
+            ref="canvasRefs"
+            :class="letter"
+            :width="getLetterWidth(letter)"
+            height="160"
+          ></canvas>
         </div>
       </template>
     </div>
