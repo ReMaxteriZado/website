@@ -18,11 +18,11 @@
     <meta name="author" content="Alejandro Espino" />
     <meta name="theme-color" content="#11141b" />
 
-    <!-- Canonical & Hreflang (reemplaza https://TU-DOMINIO.com por tu dominio real de producción) -->
-    <link rel="canonical" href="https://TU-DOMINIO.com/es/" />
-    <link rel="alternate" hreflang="es" href="https://TU-DOMINIO.com/es/" />
-    <link rel="alternate" hreflang="en" href="https://TU-DOMINIO.com/en/" />
-    <link rel="alternate" hreflang="x-default" href="https://TU-DOMINIO.com/es/" />
+    <!-- Canonical & Hreflang (configurado desde VITE_SITE_URL en .env) -->
+    <link rel="canonical" href="%VITE_SITE_URL%/es/" />
+    <link rel="alternate" hreflang="es" href="%VITE_SITE_URL%/es/" />
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/en/" />
+    <link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%/es/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="profile" />
@@ -35,10 +35,10 @@
       property="og:description"
       content="Portfolio de Alejandro Espino (ReMaxteriZado), Desarrollador Frontend especializado en Vue 3, JavaScript, SASS, maquetación adaptable y animaciones web."
     />
-    <meta property="og:url" content="https://TU-DOMINIO.com/es/" />
+    <meta property="og:url" content="%VITE_SITE_URL%/es/" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:image" content="https://TU-DOMINIO.com/og-image.png" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
     <meta property="profile:first_name" content="Alejandro" />
     <meta property="profile:last_name" content="Espino" />
     <meta property="profile:username" content="ReMaxteriZado" />
@@ -53,7 +53,7 @@
       name="twitter:description"
       content="Portfolio de Alejandro Espino (ReMaxteriZado), Desarrollador Frontend especializado en Vue 3, JavaScript, SASS, maquetación adaptable y animaciones web."
     />
-    <meta name="twitter:image" content="https://TU-DOMINIO.com/og-image.png" />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
 
     <!-- Structured Data (JSON-LD) -->
     <script id="seo-structured-data" type="application/ld+json">
@@ -62,40 +62,40 @@
         "@graph": [
           {
             "@type": "WebSite",
-            "@id": "https://TU-DOMINIO.com/#website",
-            "url": "https://TU-DOMINIO.com/",
+            "@id": "%VITE_SITE_URL%/#website",
+            "url": "%VITE_SITE_URL%/",
             "name": "Alejandro Espino — Desarrollador Frontend",
             "alternateName": "ReMaxteriZado",
             "inLanguage": ["es-ES", "en-US"],
             "publisher": {
-              "@id": "https://TU-DOMINIO.com/#person"
+              "@id": "%VITE_SITE_URL%/#person"
             }
           },
           {
             "@type": "ProfilePage",
-            "@id": "https://TU-DOMINIO.com/es/#profilepage",
-            "url": "https://TU-DOMINIO.com/es/",
+            "@id": "%VITE_SITE_URL%/es/#profilepage",
+            "url": "%VITE_SITE_URL%/es/",
             "name": "Alejandro Espino | Desarrollador Frontend Vue 3 y JavaScript",
             "description": "Portfolio de Alejandro Espino (ReMaxteriZado), Desarrollador Frontend especializado en Vue 3, JavaScript, SASS, maquetación adaptable y animaciones web.",
             "inLanguage": "es-ES",
             "isPartOf": {
-              "@id": "https://TU-DOMINIO.com/#website"
+              "@id": "%VITE_SITE_URL%/#website"
             },
             "mainEntity": {
-              "@id": "https://TU-DOMINIO.com/#person"
+              "@id": "%VITE_SITE_URL%/#person"
             },
             "about": {
-              "@id": "https://TU-DOMINIO.com/#person"
+              "@id": "%VITE_SITE_URL%/#person"
             }
           },
           {
             "@type": "Person",
-            "@id": "https://TU-DOMINIO.com/#person",
+            "@id": "%VITE_SITE_URL%/#person",
             "name": "Alejandro Espino",
             "alternateName": "ReMaxteriZado",
             "jobTitle": "Desarrollador Frontend",
             "description": "Desarrollador Frontend con más de cinco años de experiencia en JavaScript y desarrollo web, especializado en Vue 3, SASS, CSS3, HTML5, maquetación adaptable y animaciones web interactivas.",
-            "url": "https://TU-DOMINIO.com/es/",
+            "url": "%VITE_SITE_URL%/es/",
             "email": "mailto:alejandroepx@gmail.com",
             "sameAs": [
               "https://www.linkedin.com/in/aesppal/",
@@ -124,15 +124,15 @@
           },
           {
             "@type": "SoftwareSourceCode",
-            "@id": "https://TU-DOMINIO.com/#portfolio-source",
+            "@id": "%VITE_SITE_URL%/#portfolio-source",
             "name": "Portfolio Web de Alejandro Espino (ReMaxteriZado)",
             "description": "Código fuente del portfolio personal de Alejandro Espino desarrollado con Vue 3, Vite, JavaScript, SASS y animaciones interactivas.",
-            "url": "https://TU-DOMINIO.com/es/",
+            "url": "%VITE_SITE_URL%/es/",
             "codeRepository": "https://github.com/ReMaxteriZado/website",
             "programmingLanguage": ["JavaScript", "Vue", "HTML5", "CSS3", "SCSS"],
             "inLanguage": "es-ES",
             "author": {
-              "@id": "https://TU-DOMINIO.com/#person"
+              "@id": "%VITE_SITE_URL%/#person"
             }
           }
         ]

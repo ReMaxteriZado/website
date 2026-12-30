@@ -1,57 +1,62 @@
+import nonTouchableWordsRaw from '@/components/web/home/header/NonTouchableWords.vue?raw'
+import scrollDownRaw from '@/components/web/home/ScrollDown.vue?raw'
+import followCursorRaw from '@/components/web/partials/FollowCursor.vue?raw'
+
+function dedent(code) {
+  const lines = code.replace(/^\n+|\n+$/g, '').split('\n')
+  const nonEmpty = lines.filter((line) => line.trim().length > 0)
+  if (nonEmpty.length === 0) return ''
+
+  const minIndent = Math.min(...nonEmpty.map((line) => line.match(/^ */)[0].length))
+  return lines.map((line) => line.slice(minIndent)).join('\n')
+}
+
+function extractSfcBlock(source, tag) {
+  const normalized = source.replace(/\r\n/g, '\n')
+  const regex = new RegExp(`^<${tag}(?:\\s[^>]*)?>\\n([\\s\\S]*?)\\n<\\/${tag}>\\s*$`, 'gm')
+  const matches = [...normalized.matchAll(regex)]
+
+  return matches.map((match) => dedent(match[1])).join('\n\n')
+}
+
+function buildCodes(source, blocks) {
+  return blocks
+    .map(({ block, language, columnWidth }) => ({
+      language,
+      code: extractSfcBlock(source, block),
+      ...(columnWidth ? { columnWidth } : {}),
+    }))
+    .filter(({ code }) => code.length > 0)
+}
+
 const components = [
   {
     name: 'NonTouchableWords.vue',
     descriptionKey: 'github.descriptions.nonTouchableWords',
     goToComponent: '.non-touchable-header',
-    codes: [
-      {
-        language: 'html',
-        code: `<template v-for="(word, index) in splittedWords" :key="index">\n  <div class="word flex gap-3 border-round-2xl mb-5">\n    <template v-for="(letter, index2) in word" :key="index2">\n      <div class="canvas-container">\n        <canvas :class="letter" height="160"> </canvas>\n      </div>\n    </template>\n  </div>\n</template>`,
-      },
-      {
-        language: 'scss',
-        code: `.canvas-container {\n  height: 140px;\n\n  canvas {\n    background-color: white;\n\n    &.F {\n      clip-path: path(\n        'M 24 140 L 0 140 L 0 0 L 93 0 L 93 20.8 L 24 20.8 L 24 60.6 L 87 60.6 L 87 81.4 L 24 81.4 L 24 140 Z'\n      );\n    }\n\n    &.R {\n      clip-path: path(\n        'M 24 140.001 L 0 140.001 L 0 0.001 L 53 0.001 A 91.62 91.62 0 0 1 65.37 0.788 Q 74.988 2.101 82.3 5.601 Q 94 11.201 100 21.001 A 40.876 40.876 0 0 1 105.752 38.525 A 51.012 51.012 0 0 1 106 43.601 Q 106 58.001 98.2 68.501 A 37.879 37.879 0 0 1 85.993 78.999 Q 81.171 81.681 75.187 83.485 A 66.811 66.811 0 0 1 74.8 83.601 L 110 140.001 L 83.6 140.001 L 52.6 86.401 L 24 86.401 L 24 140.001 Z M 24 20.801 L 24 66.401 L 49 66.401 Q 67.4 66.401 74.7 60.401 A 19.547 19.547 0 0 0 81.743 47.482 A 28.333 28.333 0 0 0 82 43.601 A 25.646 25.646 0 0 0 81.057 36.458 A 19.09 19.09 0 0 0 74.7 26.801 Q 68.505 21.709 54.315 20.938 A 98.155 98.155 0 0 0 49 20.801 L 24 20.801 Z'\n      );\n    }\n\n    &.O {\n      clip-path: path(\n        'M 0.001 73.201 L 0.001 69.201 Q 0.001 50.801 5.101 37.701 A 63.499 63.499 0 0 1 11.62 25.109 A 51.908 51.908 0 0 1 19.201 16.201 Q 28.201 7.801 39.701 3.901 A 75.12 75.12 0 0 1 63.901 0.001 A 83.843 83.843 0 0 1 64.001 0.001 A 75.227 75.227 0 0 1 87.941 3.78 A 71.744 71.744 0 0 1 88.301 3.901 Q 99.801 7.801 108.801 16.201 A 53.895 53.895 0 0 1 119.529 30.337 A 67.675 67.675 0 0 1 122.901 37.701 A 70.107 70.107 0 0 1 126.561 51.147 Q 128.001 59.426 128.001 69.201 L 128.001 73.201 Q 128.001 92.401 122.901 105.901 Q 117.801 119.401 108.801 127.901 Q 99.801 136.401 88.301 140.401 Q 76.801 144.401 64.001 144.401 Q 51.201 144.401 39.701 140.401 Q 28.201 136.401 19.201 127.901 A 53.289 53.289 0 0 1 9.068 114.591 A 68.722 68.722 0 0 1 5.101 105.901 A 73.367 73.367 0 0 1 1.526 92.496 Q 0.382 85.9 0.096 78.344 A 136.009 136.009 0 0 1 0.001 73.201 Z M 102.801 73.201 L 102.801 69.201 Q 102.801 56.897 100.064 48.063 A 39.773 39.773 0 0 0 97.201 41.101 A 42.421 42.421 0 0 0 91.743 33.086 A 31.68 31.68 0 0 0 82.801 25.901 Q 74.001 21.201 64.001 21.201 Q 54.001 21.201 45.101 25.901 A 31.966 31.966 0 0 0 34.573 34.97 A 42.972 42.972 0 0 0 30.701 41.101 A 42.439 42.439 0 0 0 27.191 50.595 Q 26.071 55.106 25.582 60.429 A 95.888 95.888 0 0 0 25.201 69.201 L 25.201 73.201 A 102.241 102.241 0 0 0 25.793 84.578 Q 27.005 95.378 30.701 102.701 A 42.67 42.67 0 0 0 35.892 110.747 A 31.109 31.109 0 0 0 45.101 118.401 Q 54.001 123.201 64.001 123.201 Q 74.001 123.201 82.801 118.401 A 31.718 31.718 0 0 0 92.337 110.286 A 44.514 44.514 0 0 0 97.201 102.701 A 43.796 43.796 0 0 0 100.613 93.443 Q 101.827 88.663 102.367 82.958 A 103.684 103.684 0 0 0 102.801 73.201 Z'\n      );\n    }\n\n    &.N {\n      clip-path: path(\n        'M 24 140 L 0 140 L 0 0 L 23.2 0 L 92 100 L 92 0 L 116 0 L 116 140 L 92.8 140 L 24 40 L 24 140 Z'\n      );\n    }\n\n    &.T {\n      clip-path: path(\n        'M 71 140 L 47 140 L 47 20.8 L 0 20.8 L 0 0 L 118 0 L 118 20.8 L 71 20.8 L 71 140 Z'\n      );\n    }\n\n    &.E {\n      clip-path: path(\n        'M 94 140 L 0 140 L 0 0 L 94 0 L 94 20.8 L 24 20.8 L 24 57.6 L 88 57.6 L 88 78.4 L 24 78.4 L 24 119.2 L 94 119.2 L 94 140 Z'\n      );\n    }\n\n    &.D {\n      clip-path: path(\n        'M 43 140.001 L 0 140.001 L 0 0.001 L 45 0.001 A 100.042 100.042 0 0 1 61.784 1.336 Q 72.528 3.165 81.2 7.501 Q 96.2 15.001 104.1 29.901 A 63.588 63.588 0 0 1 109.9 46.048 Q 112 55.554 112 67.001 L 112 71.001 Q 112 93.401 103.8 108.801 Q 95.6 124.201 80.1 132.101 Q 64.6 140.001 43 140.001 Z M 24 20.801 L 24 119.201 L 41 119.201 A 68.43 68.43 0 0 0 52.978 118.203 A 50.272 50.272 0 0 0 65.1 114.501 A 33.617 33.617 0 0 0 80.556 100.182 A 41.59 41.59 0 0 0 81.1 99.201 A 42.421 42.421 0 0 0 84.791 89.433 Q 85.984 84.694 86.468 79.085 A 94.01 94.01 0 0 0 86.8 71.001 L 86.8 67.001 A 76.307 76.307 0 0 0 86.115 56.459 Q 85.338 50.899 83.68 46.281 A 37.476 37.476 0 0 0 81 40.401 A 37.121 37.121 0 0 0 72.667 30.228 A 34.059 34.059 0 0 0 65.3 25.501 A 48.666 48.666 0 0 0 49.777 21.173 A 60.33 60.33 0 0 0 43 20.801 L 24 20.801 Z'\n      );\n    }\n\n    &.V {\n      clip-path: path('M 78 140 L 54 140 L 0 0 L 25.6 0 L 66.6 109.8 L 106 0 L 130 0 L 78 140 Z');\n    }\n\n    &.L {\n      clip-path: path('M 92 140 L 0 140 L 0 0 L 24 0 L 24 119.2 L 92 119.2 L 92 140 Z');\n    }\n\n    &.P {\n      clip-path: path(\n        'M 24 140.001 L 0 140.001 L 0 0.001 L 51 0.001 Q 69.8 0.001 82 5.501 A 44.738 44.738 0 0 1 91.763 11.409 A 35.321 35.321 0 0 1 100.1 21.001 A 42.096 42.096 0 0 1 105.365 36.063 A 55.397 55.397 0 0 1 106 44.601 A 52.786 52.786 0 0 1 104.704 56.56 A 40.998 40.998 0 0 1 100.1 68.201 A 36.345 36.345 0 0 1 88.119 80.409 A 47.872 47.872 0 0 1 82 83.701 Q 72.225 88.108 58.212 88.984 A 115.687 115.687 0 0 1 51 89.201 L 24 89.201 L 24 140.001 Z M 24 20.801 L 24 68.401 L 49 68.401 A 95.945 95.945 0 0 0 57.687 68.038 Q 69.736 66.937 75 62.501 A 18.687 18.687 0 0 0 80.91 53.12 Q 81.796 50.045 81.962 46.343 A 38.895 38.895 0 0 0 82 44.601 A 31.659 31.659 0 0 0 81.282 37.636 Q 80.234 32.991 77.658 29.611 A 18.332 18.332 0 0 0 75 26.801 Q 69.318 21.93 55.728 21.013 A 100.204 100.204 0 0 0 49 20.801 L 24 20.801 Z'\n      );\n    }\n  }\n}`,
-      },
-      {
-        language: 'javascript',
-        code: "import { onMounted } from 'vue'\n\nconst words = ['FRONTEND', 'DEVELOPER']\nconst splittedWords = words.map((word) => word.split(''))\n\nonMounted(() => {\n  // Split words into letters\n  const letters = words.join('').split('')\n\n  // Remove duplicates\n  const uniqueLetters = [...new Set(letters)]\n\n  uniqueLetters.forEach((letter) => {\n    let width = 0\n\n    switch (letter) {\n      case 'F':\n        width = 93\n        break\n      case 'R':\n        width = 110\n        break\n      case 'O':\n        width = 128.001\n        break\n      case 'N':\n        width = 116\n        break\n      case 'T':\n        width = 118\n        break\n      case 'E':\n        width = 94\n        break\n      case 'D':\n        width = 112\n        break\n      case 'V':\n        width = 130\n        break\n      case 'L':\n        width = 92\n        break\n      case 'P':\n        width = 106\n        break\n      default:\n        width = 0\n        break\n    }\n\n    const canvas = document.querySelectorAll(`.${letter}`)\n\n    canvas.forEach((canva) => {\n      canva.width = width\n    })\n  })\n\n  const canvas = document.querySelectorAll('canvas')\n\n  canvas.forEach((canva) => {\n    const ctx = canva.getContext('2d')\n\n    let painting = false\n\n    // Start painting when the mouse is pressed\n    canva.addEventListener('mouseenter', startPosition)\n    // Stop painting when the mouse is released\n    canva.addEventListener('mouseleave', endPosition)\n    // Keep painting while the mouse is moving and pressed\n    canva.addEventListener('mousemove', draw)\n\n    function startPosition(e) {\n      painting = true\n      draw(e) // Draw immediately when mouse is pressed\n    }\n\n    function endPosition() {\n      painting = false\n      ctx.beginPath() // Reset the path\n    }\n\n    function draw(e) {\n      if (!painting) return\n\n      // Recalcular el rect en cada dibujo para tener coordenadas actualizadas\n      const rect = canva.getBoundingClientRect()\n\n      ctx.lineWidth = 100 // Brush size\n      ctx.lineCap = 'round' // Smooth edges\n      ctx.strokeStyle = '#ef4444' // Brush color\n\n      // Draw line from previous position to the current mouse position\n      ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top)\n      ctx.stroke()\n      ctx.beginPath()\n      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top)\n    }\n  })\n})",
-        columnWidth: 'col-12',
-      },
-    ],
+    codes: buildCodes(nonTouchableWordsRaw, [
+      { block: 'template', language: 'html' },
+      { block: 'style', language: 'scss' },
+      { block: 'script', language: 'javascript', columnWidth: 'col-12' },
+    ]),
   },
   {
     name: 'ScrollDown.vue',
     descriptionKey: 'github.descriptions.scrollDown',
     goToComponent: '.scroll-down',
-    codes: [
-      {
-        language: 'html',
-        code: `<div class="scroll-down hover-element">\n  <div class="ring"></div>\n  <div class="rotating-text">\n    <div class="text">\n      <p>\n        <template v-for="n in 4" :key="n">&nbsp;&nbsp;Scroll down&nbsp;&nbsp;</template>\n      </p>\n    </div>\n  </div>\n</div>`,
-      },
-      {
-        language: 'scss',
-        code: `$max-size: 300px;\n$rotating-size: 15px;\n\n.scroll-down {\n  position: absolute;\n  top: 100%;\n  right: 4rem;\n  transform: translateY(-50%);\n  border-radius: 100%;\n  width: $max-size;\n  height: $max-size;\n\n  .ring {\n    position: absolute;\n    top: 50%;\n    left: 50%;\n    transform: translate(-50%, -50%);\n    width: 100%;\n    height: 100%;\n    border-radius: 100%;\n    border: 40px solid;\n    border-color: $primary;\n  }\n\n  .rotating-text {\n    width: calc($max-size - $rotating-size);\n    height: calc($max-size - $rotating-size);\n    position: absolute;\n    top: 50%;\n    left: 50%;\n    transform: translate(-50%, -50%);\n\n    .text {\n      position: absolute;\n      width: 100%;\n      height: 100%;\n      font-family: consolas;\n      color: white;\n      font-size: 17px;\n      transition: all 0.2s ease-out;\n\n      :deep(span) {\n        position: absolute;\n        left: 50%;\n        font-size: 1.2em;\n        transform-origin: 0 calc(($max-size - $rotating-size) / 2);\n      }\n    }\n  }\n\n  @media (max-width: $md) {\n    top: 50%;\n    right: 50%;\n    transform: translate(50%, -50%);\n    z-index: $scroll-down-z-index;\n  }\n}`,
-      },
-      {
-        language: 'javascript',
-        code: "import { onMounted } from 'vue'\n\nonMounted(() => {\n  const text = document.querySelector('.text')\n\n  if (text) {\n    text.innerHTML = text.innerText\n      .split('')\n      .map((char, i) => `<span style=\"transform:rotate(${i * 6}deg)\">${char}</span>`)\n      .join('')\n\n    let lastScrollTop = 0\n    let currentRotation = 0\n    let rotationMultiplier = 1\n\n    // Rotate text by default\n    setInterval(() => {\n      text.style.transform = `rotate(${currentRotation}deg)`\n      currentRotation += 0.3 * rotationMultiplier\n    }, 1000 / 60)\n\n    window.addEventListener('scroll', () => {\n      increaseRotation()\n    })\n\n    text.addEventListener('click', () => {\n      rotationMultiplier += 50\n\n      setTimeout(() => {\n        rotationMultiplier = 1\n      }, 100)\n    })\n\n    let interval = null\n\n    text.addEventListener('mousedown', () => {\n      touchOrMouseDown()\n    })\n\n    text.addEventListener('touchstart', () => {\n      touchOrMouseDown()\n    })\n\n    text.addEventListener('mouseup', () => {\n      resetRotation()\n    })\n\n    text.addEventListener('touchend', () => {\n      resetRotation()\n    })\n\n    text.addEventListener('mouseleave', () => {\n      resetRotation()\n    })\n\n    function touchOrMouseDown() {\n      interval = setInterval(() => {\n        if (rotationMultiplier > 50) return\n        rotationMultiplier += 3\n      }, 50)\n    }\n\n    function resetRotation() {\n      clearInterval(interval)\n      rotationMultiplier = 1\n    }\n\n    function increaseRotation() {\n      let currentScroll = window.scrollY\n\n      if (currentScroll > lastScrollTop) {\n        currentRotation += 1 * rotationMultiplier\n        text.style.transform = `rotate(${currentRotation}deg)`\n      }\n\n      lastScrollTop = currentScroll <= 0 ? 0 : currentScroll\n    }\n  }\n})",
-        columnWidth: 'col-12',
-      },
-    ],
+    codes: buildCodes(scrollDownRaw, [
+      { block: 'template', language: 'html' },
+      { block: 'style', language: 'scss' },
+      { block: 'script', language: 'javascript', columnWidth: 'col-12' },
+    ]),
   },
   {
     name: 'FollowCursor.vue',
     descriptionKey: 'github.descriptions.followCursor',
-    codes: [
-      {
-        language: 'javascript',
-        code: "import { onMounted } from 'vue'\n\nonMounted(() => {\n  const interval = setInterval(() => {\n    let outerCursor = document.querySelector('.outer-cursor')\n    let innerCursor = document.querySelector('.inner-cursor')\n\n    if (!outerCursor || !innerCursor) return\n\n    clearInterval(interval)\n\n    document.addEventListener('mousemove', function (e) {\n      let x = e.clientX\n      let y = e.clientY\n\n      if (!outerCursor.classList.contains('hovering')) {\n        outerCursor.style.left = x + 'px'\n        outerCursor.style.top = y + 'px'\n      }\n\n      innerCursor.style.left = x + 'px'\n      innerCursor.style.top = y + 'px'\n    })\n\n    document.addEventListener('mouseover', (e) => {\n      const el = e.target.closest('.hover-element')\n\n      if (!el) return\n\n      const fitElement = el.classList.contains('hover-element-fit')\n      outerCursor.classList.add('hovering')\n      const gap = fitElement ? 0 : 20\n\n      const itemBounding = el.getBoundingClientRect()\n      outerCursor.style.width = `${itemBounding.width + gap}px`\n      outerCursor.style.height = `${itemBounding.height + gap}px`\n      outerCursor.style.left = `${itemBounding.left - gap / 2}px`\n      outerCursor.style.top = `${itemBounding.top - gap / 2}px`\n\n      const elementBorderRadius = window.getComputedStyle(el).borderRadius\n      outerCursor.style.borderRadius = `calc(${elementBorderRadius == '0px' ? '4px' : elementBorderRadius} + 4px)`\n    })\n\n    document.addEventListener('mouseout', (e) => {\n      const el = e.target.closest('.hover-element')\n\n      if (!el) return\n\n      outerCursor.classList.remove('hovering')\n      outerCursor.style.width = '40px'\n      outerCursor.style.height = '40px'\n      outerCursor.style.borderRadius = '100%'\n    })\n  })\n})",
-      },
-      {
-        language: 'scss',
-        code: `.inner-cursor {\n  width: 10px;\n  height: 10px;\n  border-radius: 100%;\n  background-color: $primary;\n  opacity: 0.8;\n  position: fixed;\n  transform: translate(-50%, -50%);\n  pointer-events: none;\n  transition:\n    width 0.3s,\n    height 0.3s,\n    opacity 0.3s;\n  z-index: $inner-cursor-z-index;\n\n  &.mousedown {\n    width: 50px;\n    height: 50px;\n  }\n}\n\n.outer-cursor {\n  width: 40px;\n  height: 40px;\n  border-radius: 100%;\n  border: 2px solid $primary;\n  transition: all 0.7s cubic-bezier(0.075, 0.82, 0.165, 1);\n  position: fixed;\n  pointer-events: none;\n  transform: translate(-50%, -50%);\n  z-index: $outer-cursor-z-index;\n\n  &.mousedown {\n    width: 50px;\n    height: 50px;\n  }\n\n  &.hovering {\n    transform: unset;\n    background-color: $primary;\n    opacity: 0.2;\n    animation: blink 3s ease infinite;\n\n    @keyframes blink {\n      0%,\n      100% {\n        opacity: 0.2;\n      }\n      50% {\n        opacity: 0.4;\n      }\n    }\n  }\n\n  &.hovering-without-bg {\n    background-color: transparent;\n    opacity: 1;\n    animation: none;\n  }\n}\n\n@media (pointer: coarse) {\n  .inner-cursor,\n  .outer-cursor {\n    display: none;\n  }\n}`,
-      },
-    ],
+    codes: buildCodes(followCursorRaw, [
+      { block: 'script', language: 'javascript' },
+      { block: 'style', language: 'scss' },
+    ]),
   },
 ]
 

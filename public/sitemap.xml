@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Reemplaza https://TU-DOMINIO.com por tu dominio real de producción antes de desplegar -->
+<!-- El dominio se inyecta automáticamente desde VITE_SITE_URL (.env) al ejecutar Vite/build -->
 <urlset
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
   <url>
-    <loc>https://TU-DOMINIO.com/es/</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://TU-DOMINIO.com/es/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://TU-DOMINIO.com/en/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://TU-DOMINIO.com/es/" />
+    <loc>%VITE_SITE_URL%/es/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="%VITE_SITE_URL%/es/" />
+    <xhtml:link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%/es/" />
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://TU-DOMINIO.com/en/</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://TU-DOMINIO.com/es/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://TU-DOMINIO.com/en/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://TU-DOMINIO.com/es/" />
+    <loc>%VITE_SITE_URL%/en/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="%VITE_SITE_URL%/es/" />
+    <xhtml:link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%/es/" />
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>

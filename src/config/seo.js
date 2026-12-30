@@ -1,6 +1,6 @@
-const rawSiteUrl = (import.meta.env.VITE_SITE_URL || 'https://TU-DOMINIO.com').trim()
+import { SITE_URL } from '@/config/env'
 
-export const SITE_URL = rawSiteUrl.replace(/\/+$/, '')
+export { SITE_URL }
 
 export const SITE_CONFIG = {
   siteUrl: SITE_URL,

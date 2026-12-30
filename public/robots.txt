@@ -1,5 +1,5 @@
 # robots.txt — Portfolio de Alejandro Espino (ReMaxteriZado)
-# Reemplaza https://TU-DOMINIO.com por tu dominio real de producción antes de desplegar.
+# El dominio se inyecta automáticamente desde VITE_SITE_URL (.env) al ejecutar Vite/build.
 
 User-agent: *
 Allow: /
@@ -34,4 +34,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://TU-DOMINIO.com/sitemap.xml
+Sitemap: %VITE_SITE_URL%/sitemap.xml

@@ -22,8 +22,8 @@
 - `FollowCursor.vue`: Cursor personalizado que se adapta dinámicamente al bounding box de elementos interactivos.
 
 ## Enlaces oficiales y contacto
-- [Portfolio (Español)](https://TU-DOMINIO.com/es/)
-- [Portfolio (English)](https://TU-DOMINIO.com/en/)
+- [Portfolio (Español)](%VITE_SITE_URL%/es/)
+- [Portfolio (English)](%VITE_SITE_URL%/en/)
 - [LinkedIn](https://www.linkedin.com/in/aesppal/)
 - [GitHub](https://github.com/ReMaxteriZado)
 - Email: alejandroepx@gmail.com
