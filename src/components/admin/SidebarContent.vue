@@ -14,7 +14,7 @@ function hideSidebar() {
 
 const items = ref([
   {
-    label: 'Dashboard',
+    label: 'Panel',
     icon: 'pi pi-home',
     command: () => {
       hideSidebar()

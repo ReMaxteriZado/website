@@ -52,68 +52,73 @@ onMounted(() => {
 
 <template>
   <div id="my-github" class="my-github">
-    <a href="https://github.com/ReMaxteriZado/website" target="_blank" rel="noopener noreferrer">
-      <img
-        src="@/assets/images/github.svg"
-        alt="GitHub"
-        class="github-logo hover-element hover-element-without-bg mb-5"
-      />
-    </a>
+    <div class="container flex flex-column align-items-center">
+      <a href="https://github.com/ReMaxteriZado/website" target="_blank" rel="noopener noreferrer">
+        <img
+          src="@/assets/images/github.svg"
+          alt="GitHub"
+          class="github-logo hover-element hover-element-without-bg mb-5"
+        />
+      </a>
 
-    <div class="codes-container">
-      <article v-for="(component, index) in componentsRef" :key="index" class="code-block mb-5">
-        <div class="code-block-header">
-          <div class="code-block-heading">
-            <h3 class="code-block-title">{{ component.name }}</h3>
-            <p class="code-block-description">
-              {{ getComponentDescription(component) }}
-            </p>
-          </div>
-          <div class="title-actions flex gap-3 align-items-center">
-            <i
-              v-if="component.goToComponent"
-              @click="scrollTo(component.goToComponent, 500, { offset: -100 })"
-              class="pi pi-objects-column text-xs text-gray-400 hover-element"
-              v-tooltip.top="{ value: t('github.goToComponent'), showDelay: 300 }"
-            ></i>
-            <i
-              class="pi text-xs text-gray-400 hover-element"
-              :class="[
-                everyCodeIsMinimized(component)
-                  ? 'pi-arrow-up-right-and-arrow-down-left-from-center'
-                  : 'pi-arrow-down-left-and-arrow-up-right-to-center',
-              ]"
-              @click="toggleComponent(component)"
-            ></i>
-          </div>
-        </div>
-        <div class="grid">
-          <template v-for="(code, codeIndex) in component.codes" :key="codeIndex">
-            <div :class="[code.columnWidth ? code.columnWidth : `col-12 md:col-6`]">
-              <div class="code" :class="{ 'is-minimized': code.isMinimized }">
-                <div class="flex align-items-center justify-content-between">
-                  <div class="actions">
-                    <div class="action action-close hover-element"></div>
-                    <div class="action action-minimize hover-element" @click="minimize(code)"></div>
-                    <div class="action action-maximize hover-element" @click="expand(code)"></div>
-                  </div>
-                  <div class="language text-xs text-gray-400 uppercase">
-                    {{ code.language }}
-                  </div>
-                </div>
-                <highlightjs :language="code.language" :code="code.code" />
-              </div>
+      <div class="codes-container">
+        <article v-for="(component, index) in componentsRef" :key="index" class="code-block mb-5">
+          <div class="code-block-header">
+            <div class="code-block-heading">
+              <h3 class="code-block-title">{{ component.name }}</h3>
+              <p class="code-block-description">
+                {{ getComponentDescription(component) }}
+              </p>
             </div>
-          </template>
-        </div>
-      </article>
+            <div class="title-actions flex gap-3 align-items-center">
+              <i
+                v-if="component.goToComponent"
+                @click="scrollTo(component.goToComponent, 500, { offset: -100 })"
+                class="pi pi-objects-column text-xs text-gray-400 hover-element"
+                v-tooltip.top="{ value: t('github.goToComponent'), showDelay: 300 }"
+              ></i>
+              <i
+                class="pi text-xs text-gray-400 hover-element"
+                :class="[
+                  everyCodeIsMinimized(component)
+                    ? 'pi-arrow-up-right-and-arrow-down-left-from-center'
+                    : 'pi-arrow-down-left-and-arrow-up-right-to-center',
+                ]"
+                @click="toggleComponent(component)"
+              ></i>
+            </div>
+          </div>
+          <div class="grid">
+            <template v-for="(code, codeIndex) in component.codes" :key="codeIndex">
+              <div :class="[code.columnWidth ? code.columnWidth : `col-12 md:col-6`]">
+                <div class="code" :class="{ 'is-minimized': code.isMinimized }">
+                  <div class="flex align-items-center justify-content-between">
+                    <div class="actions">
+                      <div class="action action-close hover-element"></div>
+                      <div
+                        class="action action-minimize hover-element"
+                        @click="minimize(code)"
+                      ></div>
+                      <div class="action action-maximize hover-element" @click="expand(code)"></div>
+                    </div>
+                    <div class="language text-xs text-gray-400 uppercase">
+                      {{ code.language }}
+                    </div>
+                  </div>
+                  <highlightjs :language="code.language" :code="code.code" />
+                </div>
+              </div>
+            </template>
+          </div>
+        </article>
+      </div>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
 #my-github {
-  padding: 10rem 2rem 0;
+  padding: 10rem 0;
   display: flex;
   align-items: center;
   flex-direction: column;

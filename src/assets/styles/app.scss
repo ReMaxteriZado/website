@@ -13,6 +13,16 @@
   transition: background-color 0.3s ease;
 }
 
+.container {
+  width: 100%;
+  max-width: $container-max-width;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: $container-padding-x;
+  padding-right: $container-padding-x;
+  box-sizing: border-box;
+}
+
 * {
   cursor: none;
 }

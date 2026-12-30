@@ -67,6 +67,7 @@ router.beforeEach((to, from, next) => {
       return next({ name: 'Home', params: { locale: defaultLocale }, hash: to.hash })
     }
     i18n.global.locale.value = locale
+    document.documentElement.lang = locale
   }
 
   if (to.name === 'Login' && token) {

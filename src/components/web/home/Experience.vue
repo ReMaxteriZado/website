@@ -62,7 +62,7 @@ const experiences = computed(() => [
     company: 'GESEIN',
     role: t('experience.gesein.role'),
     startDate: '2023-12-01',
-    endDate: 'Present',
+    endDate: t('experience.present'),
     image: 'gesein.png',
     description: t('experience.gesein.description'),
   },
@@ -112,7 +112,7 @@ function focusExperience(exp) {
   const readMoreObject = {
     label: exp.company,
     image: exp.image,
-    description: `${exp.role} | ${exp.startDate} to ${exp.endDate}
+    description: `${exp.role} | ${exp.startDate} ${t('experience.to')} ${exp.endDate}
       
       ${exp.description}
     `,
@@ -197,45 +197,47 @@ onUnmounted(() => {
 
     <div class="timeline">
       <div class="timeline-line"></div>
-      <div class="timeline-wrapper">
-        <div
-          v-for="n in totalMonths"
-          :key="`line-${n}`"
-          class="timeline-months"
-          :data-company="
-            experienceByMonthIndex[n - 1] ? experienceByMonthIndex[n - 1].company : undefined
-          "
-          :ref="
-            (el) => {
-              if (el) monthRefs[n - 1] = el
-            }
-          "
-          :style="{
-            width: `calc(100% / ${totalMonths})`,
-            left: `calc((100% / ${totalMonths}) * ${n - 1})`,
-          }"
-        >
-          <div class="timeline-months-line"></div>
-        </div>
-        <div
-          v-for="n in totalMonths"
-          :key="`label-${n}`"
-          class="timeline-labels-wrapper"
-          :style="{
-            width: `calc(100% / ${totalMonths})`,
-            left: `calc((100% / ${totalMonths}) * ${n - 1})`,
-          }"
-        >
-          <span v-if="yearByMonthIndex[n - 1]" class="timeline-tag timeline-labels-year">
-            {{ yearByMonthIndex[n - 1] }}
-          </span>
-          <span
-            v-if="experienceByMonthIndex[n - 1]"
-            class="timeline-tag timeline-labels-company hover-element hover-element-without-bg"
-            @click="focusExperience(experienceByMonthIndex[n - 1])"
+      <div class="container">
+        <div class="timeline-wrapper">
+          <div
+            v-for="n in totalMonths"
+            :key="`line-${n}`"
+            class="timeline-months"
+            :data-company="
+              experienceByMonthIndex[n - 1] ? experienceByMonthIndex[n - 1].company : undefined
+            "
+            :ref="
+              (el) => {
+                if (el) monthRefs[n - 1] = el
+              }
+            "
+            :style="{
+              width: `calc(100% / ${totalMonths})`,
+              left: `calc((100% / ${totalMonths}) * ${n - 1})`,
+            }"
           >
-            {{ experienceByMonthIndex[n - 1].company }}
-          </span>
+            <div class="timeline-months-line"></div>
+          </div>
+          <div
+            v-for="n in totalMonths"
+            :key="`label-${n}`"
+            class="timeline-labels-wrapper"
+            :style="{
+              width: `calc(100% / ${totalMonths})`,
+              left: `calc((100% / ${totalMonths}) * ${n - 1})`,
+            }"
+          >
+            <span v-if="yearByMonthIndex[n - 1]" class="timeline-tag timeline-labels-year">
+              {{ yearByMonthIndex[n - 1] }}
+            </span>
+            <span
+              v-if="experienceByMonthIndex[n - 1]"
+              class="timeline-tag timeline-labels-company hover-element hover-element-without-bg"
+              @click="focusExperience(experienceByMonthIndex[n - 1])"
+            >
+              {{ experienceByMonthIndex[n - 1].company }}
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -304,7 +306,7 @@ onUnmounted(() => {
     }
   }
 
-  $main-opacity: .5;
+  $main-opacity: 0.5;
 
   .timeline {
     margin-top: 10rem;
@@ -319,14 +321,14 @@ onUnmounted(() => {
       height: 2px;
       width: 100%;
       background-color: $primary;
-      opacity:$main-opacity;
+      opacity: $main-opacity;
     }
 
     .timeline-wrapper {
       position: relative;
       margin: auto;
       height: 2rem;
-      width: 90%;
+      width: 100%;
 
       .timeline-months {
         height: 1rem;

@@ -31,7 +31,7 @@ watch(
       <ParticlesAnimation id="read-more-particles-js" />
     </div>
     <div v-for="n in 4" :key="n" class="read-more-item"></div>
-    <div v-if="readMore?.description" class="read-more-content">
+    <div v-if="readMore?.description" class="read-more-content container">
       <img :src="readMore.getImageUrl(readMore.image, true)" width="150px" :alt="readMore.label" />
       <div class="my-5" style="white-space: pre-line">{{ readMore.description }}</div>
       <div class="close-read-more hover-element hover-element-without-bg" @click="closeReadMore">

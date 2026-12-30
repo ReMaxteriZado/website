@@ -1,31 +1,37 @@
 <script setup>
-import { onMounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const textRef = ref(null)
+
+const rotatingChars = computed(() => {
+  const segment = `\u00A0\u00A0${t('home.scrollDown')}\u00A0\u00A0`
+  return segment.repeat(4).split('')
+})
+
+const charAngle = computed(() => 360 / rotatingChars.value.length)
+
+let rotationInterval = null
+let holdInterval = null
+let removeScrollListener = null
 
 onMounted(() => {
-  const text = document.querySelector('.text')
+  const text = textRef.value
 
   if (text) {
-    text.innerHTML = text.innerText
-      .split('')
-      .map((char, i) => `<span style="transform:rotate(${i * 6}deg)">${char}</span>`)
-      .join('')
-
     let lastScrollTop = 0
     let currentRotation = 0
     let rotationMultiplier = 1
 
     // Rotate text by default
-    setInterval(() => {
+    rotationInterval = setInterval(() => {
       text.style.transform = `rotate(${currentRotation}deg)`
       currentRotation += 0.3 * rotationMultiplier
     }, 1000 / 60)
 
-    window.addEventListener('scroll', () => {
-      increaseRotation()
-    })
+    window.addEventListener('scroll', increaseRotation)
+    removeScrollListener = () => window.removeEventListener('scroll', increaseRotation)
 
     text.addEventListener('click', () => {
       rotationMultiplier += 50
@@ -35,37 +41,21 @@ onMounted(() => {
       }, 100)
     })
 
-    let interval = null
-
-    text.addEventListener('mousedown', () => {
-      touchOrMouseDown()
-    })
-
-    text.addEventListener('touchstart', () => {
-      touchOrMouseDown()
-    })
-
-    text.addEventListener('mouseup', () => {
-      resetRotation()
-    })
-
-    text.addEventListener('touchend', () => {
-      resetRotation()
-    })
-
-    text.addEventListener('mouseleave', () => {
-      resetRotation()
-    })
+    text.addEventListener('mousedown', touchOrMouseDown)
+    text.addEventListener('touchstart', touchOrMouseDown)
+    text.addEventListener('mouseup', resetRotation)
+    text.addEventListener('touchend', resetRotation)
+    text.addEventListener('mouseleave', resetRotation)
 
     function touchOrMouseDown() {
-      interval = setInterval(() => {
+      holdInterval = setInterval(() => {
         if (rotationMultiplier > 50) return
         rotationMultiplier += 3
       }, 50)
     }
 
     function resetRotation() {
-      clearInterval(interval)
+      clearInterval(holdInterval)
       rotationMultiplier = 1
     }
 
@@ -81,18 +71,25 @@ onMounted(() => {
     }
   }
 })
+
+onUnmounted(() => {
+  clearInterval(rotationInterval)
+  clearInterval(holdInterval)
+  if (removeScrollListener) removeScrollListener()
+})
 </script>
 
 <template>
   <div class="scroll-down hover-element">
     <div class="ring"></div>
     <div class="rotating-text">
-      <div class="text">
-        <p>
-          <template v-for="n in 4" :key="n"
-            >&nbsp;&nbsp;{{ t('home.scrollDown') }}&nbsp;&nbsp;</template
-          >
-        </p>
+      <div ref="textRef" class="text">
+        <span
+          v-for="(char, i) in rotatingChars"
+          :key="i"
+          :style="{ transform: `rotate(${i * charAngle}deg)` }"
+          >{{ char }}</span
+        >
       </div>
     </div>
   </div>

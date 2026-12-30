@@ -70,7 +70,7 @@ function openReadMore(skill) {
 
 <template>
   <section id="my-knowledge" class="my-knowledge">
-    <div class="knowledge-container">
+    <div class="knowledge-container container">
       <div class="knowledge-header">
         <div class="header-text">
           <SectionTitle :title="t('home.knowledgeTitle')" class="mb-3" />
@@ -111,8 +111,7 @@ function openReadMore(skill) {
 
 <style lang="scss" scoped>
 .my-knowledge {
-  padding: 10rem 2rem;
-
+  padding: 10rem 0;
 
   .knowledge-header {
     margin-bottom: 3rem;

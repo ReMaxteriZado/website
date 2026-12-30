@@ -1,11 +1,14 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import api, { setAuthorizationToken } from '@/configuration/axios'
 import Card from 'primevue/card'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
+
+const { t } = useI18n()
 
 const email = ref('')
 const password = ref('')
@@ -42,17 +45,17 @@ async function handleLogin() {
     <div class="col-12 md:col-8 lg:col-4">
       <Card>
         <template #title>
-          <h3 class="my-2">Iniciar sesión</h3>
+          <h3 class="my-2">{{ t('login.title') }}</h3>
         </template>
         <template #content>
           <div class="w-full flex align-items-start flex-column gap-3" @keydown.enter="handleLogin">
             <div class="flex flex-column gap-1 w-full">
-              <label for="email">Correo electrónico</label>
+              <label for="email">{{ t('login.email') }}</label>
               <InputText id="email" v-model="email" class="w-full" />
               <div v-if="errors?.email" class="text-sm text-red-600">{{ errors.email[0] }}</div>
             </div>
             <div class="flex flex-column gap-1 w-full">
-              <label for="password">Contraseña</label>
+              <label for="password">{{ t('login.password') }}</label>
               <Password id="password" v-model="password" class="w-full" :feedback="false" />
               <div v-if="errors?.password" class="text-sm text-red-600">
                 {{ errors.password[0] }}
@@ -60,7 +63,7 @@ async function handleLogin() {
             </div>
             <Button
               :icon="loading ? 'pi pi-spin pi-spinner' : ''"
-              label="Iniciar sesión"
+              :label="t('login.submit')"
               :disabled="loading"
               @click="handleLogin"
             />
