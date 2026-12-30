@@ -51,11 +51,7 @@ const skills = computed(() =>
           </div>
 
           <h3 class="card-title">
-            <button
-              type="button"
-              class="card-trigger"
-              @click="openSection('knowledge', index)"
-            >
+            <button type="button" class="card-trigger" @click="openSection('knowledge', index)">
               {{ skill.label }}
             </button>
           </h3>
@@ -142,12 +138,8 @@ const skills = computed(() =>
         border-color: color-mix(in srgb, $primary 40%, transparent);
       }
 
-      .card-read-more {
-        color: $primary;
-
-        i {
-          transform: translateX(3px);
-        }
+      .card-read-more i {
+        transform: translateX(3px);
       }
     }
 
@@ -240,8 +232,7 @@ const skills = computed(() =>
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--p-text-muted-color, #6b7280);
-      transition: color 0.25s ease;
+      color: $primary;
 
       i {
         font-size: 0.7rem;
