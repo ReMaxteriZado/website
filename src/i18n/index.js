@@ -75,7 +75,11 @@ const messages = {
     },
     experience: {
       listLabel: 'Trayectoria profesional de Alejandro Espino',
+      subtitle: 'Trayectoria profesional',
       present: 'Actualidad',
+      today: 'Hoy',
+      currentBadge: 'Actual',
+      seeMore: 'Ver más',
       to: 'a',
       tcatik: {
         role: 'Desarrollador Full Stack',
@@ -112,6 +116,9 @@ const messages = {
     },
     github: {
       sectionTitle: 'Proyectos y código en GitHub',
+      eyebrow: 'GitHub • Código fuente',
+      heading: 'Código destacado',
+      viewRepo: 'Ver repositorio en GitHub',
       repoAriaLabel: 'Ver el código fuente del portfolio de Alejandro Espino en GitHub',
       repoLogoAlt: 'Logotipo de GitHub — Repositorio del portfolio de Alejandro Espino (ReMaxteriZado)',
       toggleCode: 'Mostrar u ocultar código del componente',
@@ -202,7 +209,11 @@ const messages = {
     },
     experience: {
       listLabel: 'Professional experience of Alejandro Espino',
+      subtitle: 'Professional career',
       present: 'Present',
+      today: 'Present',
+      currentBadge: 'Current',
+      seeMore: 'See more',
       to: 'to',
       tcatik: {
         role: 'Full Stack Developer',
@@ -239,6 +250,9 @@ const messages = {
     },
     github: {
       sectionTitle: 'Projects & Code on GitHub',
+      eyebrow: 'GitHub • Source code',
+      heading: 'Featured code',
+      viewRepo: 'View repository on GitHub',
       repoAriaLabel: 'View Alejandro Espino portfolio source code on GitHub',
       repoLogoAlt: 'GitHub logo — Alejandro Espino (ReMaxteriZado) portfolio repository',
       toggleCode: 'Toggle component source code visibility',

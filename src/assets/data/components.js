@@ -32,6 +32,7 @@ function buildCodes(source, blocks) {
 const components = [
   {
     name: 'NonTouchableWords.vue',
+    badge: 'Vue 3',
     descriptionKey: 'github.descriptions.nonTouchableWords',
     goToComponent: '.non-touchable-header',
     codes: buildCodes(nonTouchableWordsRaw, [
@@ -42,6 +43,7 @@ const components = [
   },
   {
     name: 'ScrollDown.vue',
+    badge: 'Vue 3',
     descriptionKey: 'github.descriptions.scrollDown',
     goToComponent: '.scroll-down',
     codes: buildCodes(scrollDownRaw, [
@@ -52,6 +54,7 @@ const components = [
   },
   {
     name: 'FollowCursor.vue',
+    badge: 'Vue 3',
     descriptionKey: 'github.descriptions.followCursor',
     codes: buildCodes(followCursorRaw, [
       { block: 'script', language: 'javascript' },

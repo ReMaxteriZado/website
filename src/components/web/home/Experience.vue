@@ -3,44 +3,17 @@ import { useStore } from 'vuex'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const TITLE_ANIMATION_DURATION = 500
-
 const store = useStore()
 const { t } = useI18n()
-const titleRef = ref(null)
-const titleTextRef = ref(null)
-const totalMonths = ref(0)
-const monthRefs = ref([])
 
-const timelineStart = new Date('2020-01-01')
+const hoveredIndex = ref(null)
+const tickRefs = ref([])
+const trackRef = ref(null)
 
-function monthIndex(dateStr) {
-  const d = new Date(dateStr)
-  return (
-    (d.getFullYear() - timelineStart.getFullYear()) * 12 + (d.getMonth() - timelineStart.getMonth())
-  )
-}
+const startYear = 2020
+const endYear = Math.max(new Date().getFullYear(), startYear + 1)
+const totalSteps = (endYear - startYear) * 12
 
-const experienceByMonthIndex = computed(() => {
-  const map = {}
-  experiences.value.forEach((exp) => {
-    map[monthIndex(exp.startDate)] = exp
-  })
-  return map
-})
-
-const yearByMonthIndex = computed(() => {
-  const map = {}
-  const startYear = timelineStart.getFullYear()
-  const endYear = new Date().getFullYear()
-  for (let year = startYear; year <= endYear; year++) {
-    const idx = monthIndex(`${year}-01-01`)
-    if (idx >= 0 && idx < totalMonths.value) {
-      map[idx] = year
-    }
-  }
-  return map
-})
 const experiences = computed(() => [
   {
     company: 'TCA-TIK',
@@ -71,18 +44,61 @@ const experiences = computed(() => [
   },
 ])
 
-function calculateTotalMonths() {
-  const endDate = new Date()
-  const years = endDate.getFullYear() - timelineStart.getFullYear()
-  const months = endDate.getMonth() - timelineStart.getMonth()
-  totalMonths.value = years * 12 + months + 1
+const milestoneYears = computed(() => {
+  const set = new Set()
+  experiences.value.forEach((exp) => {
+    const [year] = exp.startDate.split('-').map(Number)
+    if (!Number.isNaN(year)) set.add(year)
+  })
+  return set
+})
+
+const timelineYears = computed(() => {
+  const list = []
+  const span = endYear - startYear
+  for (let year = startYear; year <= endYear; year++) {
+    list.push({
+      year,
+      percent: ((year - startYear) / span) * 100,
+      isFirst: year === startYear,
+      isLast: year === endYear,
+      isMilestone: milestoneYears.value.has(year),
+    })
+  }
+  return list
+})
+
+const timelineTicks = computed(() => {
+  const list = []
+  for (let i = 1; i < totalSteps; i++) {
+    list.push({
+      index: i,
+      percent: (i / totalSteps) * 100,
+      isYear: i % 12 === 0,
+      isQuarter: i % 3 === 0,
+    })
+  }
+  return list
+})
+
+function getPercentForDate(dateStr) {
+  const [year, month] = dateStr.split('-').map(Number)
+  const monthsFromStart = (year - startYear) * 12 + ((month || 1) - 1)
+  const clamped = Math.max(0, Math.min(totalSteps, monthsFromStart))
+  return (clamped / totalSteps) * 100
 }
 
-function getHeightFromDistance(distance) {
-  if (distance <= 5) return 10
-  if (distance <= 15) return 10 - ((distance - 5) / 10) * 5
-  if (distance <= 30) return 5 - ((distance - 15) / 15) * 4
-  return 1
+function getYearRange(exp) {
+  const [expStartYear] = exp.startDate.split('-')
+  if (exp.isPresent) {
+    return `${expStartYear} \u2013 ${t('experience.today')}`
+  }
+  const [expEndYear] = exp.endDate.split('-')
+  return `${expStartYear} \u2013 ${expEndYear}`
+}
+
+function getImageUrl(imageName) {
+  return new URL(`../../../assets/images/companies/${imageName}`, import.meta.url).href
 }
 
 let rafId = null
@@ -92,16 +108,23 @@ function isTouchDevice() {
   return touchMediaQuery?.matches ?? false
 }
 
-function resetBarHeights() {
+function getHeightFromDistance(distance, baseHeight) {
+  const maxHeight = 80
+  if (distance <= 12) return maxHeight
+  if (distance <= 36) return maxHeight - ((distance - 12) / 24) * 38
+  if (distance <= 80) return 42 - ((distance - 36) / 44) * (42 - baseHeight)
+  return baseHeight
+}
+
+function resetTickHeights() {
   if (rafId) {
     cancelAnimationFrame(rafId)
     rafId = null
   }
 
-  monthRefs.value.forEach((el) => {
-    const lineEl = el?.querySelector('.timeline-months-line')
-    if (lineEl) {
-      lineEl.style.height = ''
+  tickRefs.value.forEach((el) => {
+    if (el) {
+      el.style.height = ''
     }
   })
 }
@@ -109,22 +132,29 @@ function resetBarHeights() {
 function onPointerMove(e) {
   if (isTouchDevice() || e.pointerType !== 'mouse') return
   if (rafId) return
+
   rafId = requestAnimationFrame(() => {
     const cursorX = e.clientX
     const cursorY = e.clientY
+    const trackRect = trackRef.value?.getBoundingClientRect()
 
-    monthRefs.value.forEach((el) => {
+    if (!trackRect) {
+      rafId = null
+      return
+    }
+
+    const lineY = trackRect.top + 18.4
+    const dy = (cursorY - lineY) / 3.5
+
+    tickRefs.value.forEach((el) => {
       if (!el) return
-      const lineEl = el.querySelector('.timeline-months-line')
-      if (!lineEl) return
       const rect = el.getBoundingClientRect()
-      const closestX = Math.max(rect.left, Math.min(cursorX, rect.right))
-      const closestY = Math.max(rect.top, Math.min(cursorY, rect.bottom))
-      const dx = cursorX - closestX
-      const dy = (cursorY - closestY) / 4
+      const centerX = rect.left + rect.width / 2
+      const dx = cursorX - centerX
       const distance = Math.sqrt(dx ** 2 + dy ** 2)
-      const minHeight = el.dataset.company ? 3 : 1
-      lineEl.style.height = `${Math.max(minHeight, getHeightFromDistance(distance))}rem`
+      const baseHeight = el.dataset.year ? 22 : 10
+      const targetHeight = Math.max(baseHeight, getHeightFromDistance(distance, baseHeight))
+      el.style.height = targetHeight > baseHeight ? `${targetHeight}px` : ''
     })
 
     rafId = null
@@ -133,9 +163,23 @@ function onPointerMove(e) {
 
 function onTouchMediaChange(e) {
   if (e.matches) {
-    resetBarHeights()
+    resetTickHeights()
   }
 }
+
+onMounted(() => {
+  touchMediaQuery = window.matchMedia?.('(hover: none), (pointer: coarse)') ?? null
+  touchMediaQuery?.addEventListener('change', onTouchMediaChange)
+  window.addEventListener('pointermove', onPointerMove)
+  document.documentElement.addEventListener('pointerleave', resetTickHeights)
+})
+
+onUnmounted(() => {
+  touchMediaQuery?.removeEventListener('change', onTouchMediaChange)
+  window.removeEventListener('pointermove', onPointerMove)
+  document.documentElement.removeEventListener('pointerleave', resetTickHeights)
+  if (rafId) cancelAnimationFrame(rafId)
+})
 
 function focusExperience(exp) {
   const currentIndex = experiences.value.findIndex((item) => item.company === exp.company)
@@ -156,137 +200,116 @@ function focusExperience(exp) {
     })),
   })
 }
-
-function getImageUrl(imageName) {
-  return new URL(`../../../assets/images/companies/${imageName}`, import.meta.url).href
-}
-
-onMounted(() => {
-  calculateTotalMonths()
-  touchMediaQuery = window.matchMedia?.('(hover: none), (pointer: coarse)') ?? null
-  touchMediaQuery?.addEventListener('change', onTouchMediaChange)
-  window.addEventListener('pointermove', onPointerMove)
-
-  let animationIn = false
-  let animationOut = false
-  let mouseIn = false
-
-  titleRef.value.addEventListener('mouseenter', () => {
-    mouseIn = true
-    startAnimationIn()
-  })
-
-  titleRef.value.addEventListener('mouseleave', () => {
-    mouseIn = false
-    startAnimationOut()
-  })
-
-  function startAnimationIn() {
-    if (!animationOut) {
-      animationIn = true
-      titleRef.value.classList.add('start-animation')
-      titleTextRef.value.classList.add('white')
-
-      setTimeout(() => {
-        animationIn = false
-
-        if (!mouseIn) {
-          startAnimationOut()
-        }
-      }, TITLE_ANIMATION_DURATION)
-    }
-  }
-
-  function startAnimationOut() {
-    if (!animationIn) {
-      animationOut = true
-      titleRef.value.classList.add('end-animation')
-      titleTextRef.value.classList.remove('white')
-
-      setTimeout(() => {
-        titleRef.value.classList.remove('start-animation', 'end-animation')
-        animationOut = false
-
-        if (mouseIn) {
-          startAnimationIn()
-        }
-      }, TITLE_ANIMATION_DURATION)
-    }
-  }
-})
-
-onUnmounted(() => {
-  touchMediaQuery?.removeEventListener('change', onTouchMediaChange)
-  window.removeEventListener('pointermove', onPointerMove)
-  if (rafId) cancelAnimationFrame(rafId)
-})
 </script>
 
 <template>
-  <section id="experience" class="experience section-alt-bg flex flex-column align-items-center">
-    <div
-      ref="titleRef"
-      class="title-wrapper flex justify-content-center align-items-center px-3 py-2"
-      :style="{ '--title-animation-duration': TITLE_ANIMATION_DURATION + 'ms' }"
-    >
-      <h2 ref="titleTextRef" class="title">{{ t('home.experienceTitle') }}</h2>
-      <div class="moving-title-background" aria-hidden="true"></div>
-    </div>
+  <section id="experience" class="experience section-alt-bg">
+    <div class="experience-container container">
+      <header class="experience-header">
+        <h2 class="title">{{ t('home.experienceTitle') }}</h2>
+        <p class="subtitle">
+          {{ startYear }} &ndash; {{ endYear }} &bull; {{ t('experience.subtitle') }}
+        </p>
+      </header>
 
-    <ol class="sr-only" :aria-label="t('experience.listLabel')">
-      <li v-for="exp in experiences" :key="exp.company">
-        <h3>{{ exp.role }} — {{ exp.company }}</h3>
-        <p>{{ exp.startDate }} — {{ exp.endDate }}</p>
-        <p>{{ exp.description }}</p>
-      </li>
-    </ol>
-
-    <div class="timeline">
-      <div class="timeline-line"></div>
-      <div class="container">
-        <div class="timeline-wrapper">
-          <div
-            v-for="n in totalMonths"
-            :key="`line-${n}`"
-            class="timeline-months"
-            :data-company="
-              experienceByMonthIndex[n - 1] ? experienceByMonthIndex[n - 1].company : undefined
-            "
-            :data-year="yearByMonthIndex[n - 1] || undefined"
-            :ref="
-              (el) => {
-                if (el) monthRefs[n - 1] = el
-              }
-            "
-            :style="{
-              width: `calc(100% / ${totalMonths})`,
-              left: `calc((100% / ${totalMonths}) * ${n - 1})`,
+      <div class="timeline" :aria-label="t('experience.listLabel')">
+        <div class="timeline-years" aria-hidden="true">
+          <span
+            v-for="item in timelineYears"
+            :key="item.year"
+            class="timeline-year"
+            :class="{
+              'is-first': item.isFirst,
+              'is-last': item.isLast,
+              'is-milestone': item.isMilestone,
             }"
+            :style="{ left: `${item.percent}%` }"
           >
-            <div class="timeline-months-line"></div>
-          </div>
-          <div
-            v-for="n in totalMonths"
-            :key="`label-${n}`"
-            class="timeline-labels-wrapper"
-            :style="{
-              width: `calc(100% / ${totalMonths})`,
-              left: `calc((100% / ${totalMonths}) * ${n - 1})`,
-            }"
-          >
-            <span v-if="yearByMonthIndex[n - 1]" class="timeline-tag timeline-labels-year">
-              {{ yearByMonthIndex[n - 1] }}
-            </span>
-            <button
-              v-if="experienceByMonthIndex[n - 1]"
-              type="button"
-              class="timeline-tag timeline-labels-company hover-element hover-element-without-bg"
-              @click="focusExperience(experienceByMonthIndex[n - 1])"
-            >
-              {{ experienceByMonthIndex[n - 1].company }}
-            </button>
-          </div>
+            {{ item.year }}
+          </span>
         </div>
+
+        <div ref="trackRef" class="timeline-track">
+          <div class="timeline-line" aria-hidden="true"></div>
+
+          <div class="timeline-ticks" aria-hidden="true">
+            <span
+              v-for="(tick, idx) in timelineTicks"
+              :key="tick.index"
+              :ref="
+                (el) => {
+                  if (el) tickRefs[idx] = el
+                }
+              "
+              :data-year="tick.isYear ? 'true' : undefined"
+              class="timeline-tick"
+              :class="{
+                'is-year': tick.isYear,
+                'is-quarter': tick.isQuarter,
+              }"
+              :style="{ left: `${tick.percent}%` }"
+            ></span>
+          </div>
+
+          <button
+            v-for="(exp, idx) in experiences"
+            :key="exp.company"
+            type="button"
+            class="timeline-milestone hover-element hover-element-fit"
+            :class="{
+              'is-current': exp.isPresent,
+              'is-active': hoveredIndex === idx,
+            }"
+            :style="{ left: `${getPercentForDate(exp.startDate)}%` }"
+            :aria-label="`${exp.company} (${getYearRange(exp)})`"
+            @mouseenter="hoveredIndex = idx"
+            @mouseleave="hoveredIndex = null"
+            @focus="hoveredIndex = idx"
+            @blur="hoveredIndex = null"
+            @click="focusExperience(exp)"
+          >
+            <span class="milestone-stem" aria-hidden="true"></span>
+            <span class="milestone-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="experience-grid" role="list" :aria-label="t('experience.listLabel')">
+        <article
+          v-for="(exp, idx) in experiences"
+          :key="exp.company"
+          role="listitem"
+          class="experience-card hover-element hover-element-fit hover-element-without-bg"
+          :class="{
+            'is-current': exp.isPresent,
+            'is-active': hoveredIndex === idx,
+          }"
+          tabindex="0"
+          @mouseenter="hoveredIndex = idx"
+          @mouseleave="hoveredIndex = null"
+          @focus="hoveredIndex = idx"
+          @blur="hoveredIndex = null"
+          @click="focusExperience(exp)"
+          @keydown.enter.prevent="focusExperience(exp)"
+          @keydown.space.prevent="focusExperience(exp)"
+        >
+          <div class="card-top">
+            <span class="card-dates">{{ getYearRange(exp) }}</span>
+            <span v-if="exp.isPresent" class="current-badge">
+              {{ t('experience.currentBadge') }}
+            </span>
+          </div>
+
+          <h3 class="card-company">{{ exp.company }}</h3>
+
+          <div class="card-footer">
+            <span class="card-role">{{ exp.role }}</span>
+            <span class="card-see-more">
+              <span>{{ t('experience.seeMore') }}</span>
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </span>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -294,200 +317,377 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .experience {
-  padding: 15rem 0 25rem 0;
+  --exp-accent-current: #059669;
+  --exp-accent-current-bg: rgba(5, 150, 105, 0.08);
+  --exp-accent-current-border: rgba(5, 150, 105, 0.35);
+  --exp-card-bg: var(--p-surface-0, #ffffff);
+  --exp-card-border: rgba(15, 23, 42, 0.12);
+  --exp-card-border-current: rgba(15, 23, 42, 0.28);
+  --exp-card-divider: rgba(15, 23, 42, 0.08);
+  --exp-year-muted: rgba(15, 23, 42, 0.48);
+
+  padding: 9rem 0 11rem 0;
   overflow-x: clip;
 
   @media (max-width: calc($xl - 1px)), (pointer: coarse) {
-    padding: 7rem 0 12rem 0;
+    padding: 6.5rem 0 8rem 0;
   }
 
   @media (max-width: calc($lg - 1px)) {
-    padding: 4.5rem 0 16rem 0;
+    padding: 4.5rem 0 6rem 0;
   }
 
-  .title-wrapper {
-    position: relative;
-    overflow: hidden;
+  .experience-container {
+    max-width: 1580px;
+  }
+
+  .experience-header {
+    text-align: center;
+    margin-bottom: 4.25rem;
+
+    @media (max-width: calc($lg - 1px)) {
+      margin-bottom: 3rem;
+    }
 
     .title {
       margin: 0;
       font-family: $font-display;
-      font-size: 4rem;
+      font-size: clamp(2.25rem, 4.5vw, 3.75rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      z-index: 1;
-      transition: color var(--title-animation-duration) ease-out;
+      line-height: 1.1;
+      color: var(--p-text-color);
+    }
+
+    .subtitle {
+      margin: 0.9rem 0 0 0;
+      font-family: $font-mono;
+      font-size: 0.95rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-text-muted-color, #9ca3af);
 
       @media (max-width: calc($sm - 1px)) {
-        font-size: 2.5rem;
-      }
-
-      &.white {
-        color: white;
+        font-size: 0.82rem;
       }
     }
+  }
 
-    .moving-title-background {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 0px;
-      height: 100%;
-      background-color: $secondary;
-      border-radius: 0.25rem;
+  .timeline {
+    width: 100%;
+    margin-bottom: 4.25rem;
+
+    @media (max-width: calc($lg - 1px)) {
+      margin-bottom: 3rem;
     }
 
-    &.start-animation {
-      .moving-title-background {
-        animation: expandWidth var(--title-animation-duration) ease-out forwards;
+    .timeline-years {
+      position: relative;
+      height: 1.5rem;
+      margin-bottom: 1.65rem;
 
-        @keyframes expandWidth {
-          from {
-            width: 0;
+      .timeline-year {
+        position: absolute;
+        top: 0;
+        transform: translateX(-50%);
+        font-family: $font-mono;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        font-variant-numeric: tabular-nums;
+        color: var(--exp-year-muted);
+        user-select: none;
+
+        @media (max-width: calc($sm - 1px)) {
+          font-size: 0.7rem;
+
+          &:not(.is-first):not(.is-last):not(.is-milestone) {
+            display: none;
           }
-          to {
-            width: 100%;
-          }
+        }
+
+        &.is-first {
+          transform: translateX(0);
+        }
+
+        &.is-last {
+          transform: translateX(-100%);
+          color: var(--exp-accent-current);
+          font-weight: 600;
+        }
+
+        &.is-milestone:not(.is-last) {
+          color: var(--p-text-color);
+          font-weight: 600;
         }
       }
     }
 
-    &.end-animation {
-      .moving-title-background {
-        animation: shrinkWidth var(--title-animation-duration) ease-out forwards;
-        left: unset;
-        right: 0;
+    .timeline-track {
+      position: relative;
+      width: 100%;
+      height: 4.25rem;
 
-        @keyframes shrinkWidth {
-          from {
-            width: 100%;
+      .timeline-line {
+        position: absolute;
+        top: 1.15rem;
+        left: 50%;
+        width: 100vw;
+        transform: translateX(-50%);
+        height: 1.5px;
+        background-color: color-mix(in srgb, $primary 65%, transparent);
+      }
+
+      .timeline-ticks {
+        position: absolute;
+        top: 1.15rem;
+        left: 0;
+        right: 0;
+        height: 0;
+
+        .timeline-tick {
+          position: absolute;
+          top: 0;
+          width: 1px;
+          height: 10px;
+          transform: translate(-50%, -50%);
+          background-color: color-mix(in srgb, $primary 55%, transparent);
+          transition: height 0.15s ease;
+
+          &.is-year {
+            height: 22px;
+            background-color: color-mix(in srgb, $primary 45%, transparent);
           }
-          to {
-            width: 0;
+
+          @media (max-width: calc($md - 1px)) {
+            &:not(.is-quarter) {
+              display: none;
+            }
+          }
+        }
+      }
+
+      .timeline-milestone {
+        position: absolute;
+        top: 1.15rem;
+        transform: translate(-50%, -50%);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+
+        &:focus-visible {
+          outline: none;
+        }
+
+        .milestone-stem {
+          position: absolute;
+          top: 2px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 2px;
+          height: 54px;
+          border-radius: 999px;
+          background-color: $primary;
+          opacity: 0.9;
+          pointer-events: none;
+          transition:
+            height 0.25s ease,
+            opacity 0.25s ease;
+        }
+
+        .milestone-dot {
+          position: relative;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: $primary;
+          pointer-events: none;
+          transition: transform 0.25s ease;
+        }
+
+        &.is-current {
+          .milestone-stem {
+            background-color: var(--exp-accent-current);
+          }
+
+          .milestone-dot {
+            background-color: var(--exp-accent-current);
+          }
+        }
+
+        &.is-active,
+        &:hover,
+        &:focus-visible {
+          .milestone-stem {
+            height: 60px;
+            opacity: 1;
+          }
+
+          .milestone-dot {
+            transform: scale(1.25);
           }
         }
       }
     }
   }
 
-  $main-opacity: 0.5;
-
-  .timeline {
-    margin-top: 10rem;
-    position: relative;
-    width: 100%;
-
-    @media (max-width: calc($xl - 1px)), (pointer: coarse) {
-      margin-top: 6rem;
-    }
+  .experience-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
 
     @media (max-width: calc($lg - 1px)) {
-      margin-top: 4.5rem;
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .experience-card {
+    background-color: var(--exp-card-bg);
+    border: 1px solid var(--exp-card-border);
+    border-radius: 1rem;
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 10.75rem;
+    transition:
+      border-color 0.25s ease,
+      transform 0.25s ease,
+      background-color 0.25s ease;
+
+    @media (max-width: calc($sm - 1px)) {
+      padding: 1.35rem 1.35rem;
     }
 
-    .timeline-line {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      transform: translateY(-50%);
-      height: 2px;
-      width: 100%;
-      background-color: $primary;
-      opacity: $main-opacity;
-    }
+    &.is-current {
+      border-color: var(--exp-card-border-current);
 
-    .timeline-wrapper {
-      position: relative;
-      margin: auto;
-      height: 2rem;
-      width: 100%;
-
-      .timeline-months {
-        height: 1rem;
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-
-        @media (max-width: calc($lg - 1px)) {
-          display: none;
-
-          &[data-year],
-          &:nth-child(6n + 1) {
-            display: block;
-          }
-        }
-
-        .timeline-months-line {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          height: 1rem;
-          width: 2px;
-          background-color: $primary;
-          opacity: $main-opacity;
-          transition: height 0.15s ease;
-        }
-
-        @media (hover: none), (pointer: coarse) {
-          &[data-year] .timeline-months-line {
-            height: 2rem;
-            opacity: 0.85;
-          }
-        }
-      }
-
-      .timeline-labels-wrapper {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-
-        .timeline-tag {
-          position: absolute;
-          left: 50%;
-          white-space: nowrap;
-          font-family: $font-mono;
-          font-size: 0.74rem;
-          font-weight: 600;
-          letter-spacing: 0.05em;
-          font-variant-numeric: tabular-nums;
-          transform: translateX(-50%);
-          padding: 0.25rem 0.5rem;
-          border-radius: 0.25rem;
-
-          &.timeline-labels-year {
-            background-color: $section-alt-bg;
-            color: $secondary;
-            bottom: calc(100% + 0.75rem);
-            transition: background-color 0.3s ease;
-
-            @media (hover: none), (pointer: coarse) {
-              bottom: calc(100% + 1.25rem);
-            }
-
-            @media (max-width: calc($sm - 1px)) {
-              font-size: 0.7rem;
-              padding: 0.2rem 0.3rem;
-            }
-          }
-
-          &.timeline-labels-company {
-            border: 0;
-            cursor: none;
-            color: white;
-            background-color: $secondary;
-            top: 2.5rem;
-
-            @media (max-width: calc($lg - 1px)) {
-              writing-mode: vertical-rl;
-              text-orientation: mixed;
-              padding: 0.5rem 0.25rem;
-              top: 2rem;
-            }
-          }
-        }
+      .card-top .card-dates,
+      .card-footer .card-role {
+        color: var(--exp-accent-current);
       }
     }
+
+    &:hover,
+    &:focus-visible,
+    &.is-active {
+      outline: none;
+      border-color: color-mix(in srgb, $primary 55%, transparent);
+      transform: translateY(-2px);
+
+      &.is-current {
+        border-color: color-mix(in srgb, var(--exp-accent-current) 65%, transparent);
+      }
+
+      .card-see-more i {
+        transform: translateX(4px);
+      }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 1.85rem;
+
+      .card-dates {
+        font-family: $font-mono;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+        color: $primary;
+      }
+
+      .current-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.85rem;
+        border-radius: 999px;
+        font-family: $font-mono;
+        font-size: 0.76rem;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        color: var(--exp-accent-current);
+        background-color: var(--exp-accent-current-bg);
+        border: 1px solid var(--exp-accent-current-border);
+      }
+    }
+
+    .card-company {
+      margin: 0.75rem 0 1.5rem 0;
+      font-family: $font-display;
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: var(--p-text-color);
+
+      @media (max-width: calc($sm - 1px)) {
+        font-size: 1.2rem;
+      }
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--exp-card-divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+
+      .card-role {
+        font-family: $font-mono;
+        font-size: 0.82rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        color: var(--p-text-muted-color, #9ca3af);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-see-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-shrink: 0;
+        font-family: $font-body;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: $primary;
+
+        i {
+          font-size: 0.72rem;
+          transition: transform 0.25s ease;
+        }
+      }
+    }
+  }
+}
+</style>
+
+<style lang="scss">
+.app-dark {
+  #experience {
+    --exp-accent-current: #34d399;
+    --exp-accent-current-bg: rgba(52, 211, 153, 0.07);
+    --exp-accent-current-border: rgba(52, 211, 153, 0.35);
+    --exp-card-bg: rgba(255, 255, 255, 0.025);
+    --exp-card-border: rgba(255, 255, 255, 0.12);
+    --exp-card-border-current: rgba(255, 255, 255, 0.28);
+    --exp-card-divider: rgba(255, 255, 255, 0.08);
+    --exp-year-muted: rgba(255, 255, 255, 0.42);
   }
 }
 </style>
