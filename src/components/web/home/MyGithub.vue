@@ -39,32 +39,6 @@ function scrollTo(selector) {
   })
 }
 
-let blockRAF = null
-
-function onGlobalMouseMove(event) {
-  if (blockRAF) cancelAnimationFrame(blockRAF)
-  const clientX = event.clientX
-  const clientY = event.clientY
-  blockRAF = requestAnimationFrame(() => {
-    document.querySelectorAll('.code-block').forEach((el) => {
-      const rect = el.getBoundingClientRect()
-      const centerX = rect.left + rect.width / 2
-      const centerY = rect.top + rect.height / 2
-      const deltaX = clientX - centerX
-      const deltaY = clientY - centerY
-      const rotateY = (deltaX / rect.width) * 3
-      const rotateX = -(deltaY / rect.height) * 3
-      el.style.transition = 'none'
-      el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`
-    })
-    blockRAF = null
-  })
-}
-
-onUnmounted(() => {
-  window.removeEventListener('mousemove', onGlobalMouseMove)
-})
-
 onMounted(() => {
   componentsRef.value.forEach((component, index) => {
     if (index > 0) {
@@ -73,7 +47,6 @@ onMounted(() => {
       })
     }
   })
-  window.addEventListener('mousemove', onGlobalMouseMove)
 })
 </script>
 
@@ -147,6 +120,7 @@ onMounted(() => {
   .github-logo {
     width: 7.5rem;
     height: 7.5rem;
+    transition: filter 0.3s ease;
   }
 
   .codes-container {
@@ -154,9 +128,9 @@ onMounted(() => {
     max-width: 1200px;
 
     .code-block {
-      border: 1px solid #e5e5e5;
+      border: 1px solid var(--p-content-border-color, #e5e5e5);
       border-radius: 0.5rem;
-      background-color: #f5f5f5;
+      background-color: var(--p-surface-100, #f5f5f5);
       transition: all 1s ease;
       will-change: transform;
 
@@ -215,6 +189,20 @@ onMounted(() => {
           display: none;
         }
       }
+    }
+  }
+}
+</style>
+
+<style lang="scss">
+.app-dark {
+  #my-github {
+    .github-logo {
+      filter: invert(1);
+    }
+
+    .codes-container .code-block {
+      background-color: var(--p-surface-900);
     }
   }
 }

@@ -30,6 +30,9 @@ import App from '@/App.vue'
 import router from '@/router'
 import store from '@/store'
 import i18n from '@/i18n'
+import { initTheme } from '@/composables/useTheme'
+
+initTheme()
 
 const app = createApp(App)
 
@@ -72,7 +75,9 @@ app.use(i18n)
 app.use(PrimeVue, {
   theme: {
     preset: stylePreset,
-    // preset: Aura,
+    options: {
+      darkModeSelector: '.app-dark',
+    },
   },
 })
 app.use(ToastService)

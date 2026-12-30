@@ -361,7 +361,7 @@ onUnmounted(() => {
           border-radius: 0.25rem;
 
           &.timeline-labels-year {
-            background-color: white;
+            background-color: var(--p-content-background, white);
             color: $secondary;
             bottom: calc(100% + 0.75rem);
           }

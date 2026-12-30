@@ -70,9 +70,9 @@ function getImageUrl(imageName, fromCropped = false) {
     <ClonedCard ref="clonedCardRef" :get-image-url="getImageUrl" />
     <h2 class="title">{{ t('home.knowledgeTitle') }}</h2>
     <div class="carousel-container">
-      <template v-for="n in 4" :key="n">
+      <template v-for="rowIndex in 4" :key="rowIndex">
         <div class="carousel odd-carousel">
-          <div v-for="n in 2" :key="n" class="group">
+          <div v-for="groupIndex in 4" :key="groupIndex" class="group">
             <div
               v-for="(skill, index) in skills"
               :key="index"
@@ -84,7 +84,7 @@ function getImageUrl(imageName, fromCropped = false) {
           </div>
         </div>
         <div class="carousel even-carousel">
-          <div v-for="n in 2" :key="n" class="group">
+          <div v-for="groupIndex in 3" :key="groupIndex" class="group">
             <div
               v-for="(skill, index) in randomizedSkills"
               :key="index"
@@ -117,7 +117,7 @@ function getImageUrl(imageName, fromCropped = false) {
   }
 
   .carousel-container {
-    width: 150%;
+    width: calc(75vw + 75vh);
     position: absolute;
     transform: rotate(45deg);
 
@@ -128,6 +128,7 @@ function getImageUrl(imageName, fromCropped = false) {
 
       .group {
         display: flex;
+        flex-shrink: 0;
         align-items: center;
         justify-content: center;
         gap: 1rem;
@@ -135,6 +136,7 @@ function getImageUrl(imageName, fromCropped = false) {
 
         .card {
           width: 22rem;
+          flex-shrink: 0;
           aspect-ratio: 1;
           background-color: #333;
           border-radius: 0.5rem;

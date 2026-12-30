@@ -9,6 +9,11 @@ body {
   z-index: $body-z-index;
   font-family: 'Montserrat', sans-serif;
   scroll-behavior: smooth;
+  background-color: var(--p-content-background);
+  color: var(--p-text-color);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 
   &.loading {
     height: 100vh;

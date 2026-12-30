@@ -12,6 +12,7 @@ const messages = {
       experience: 'Experiencia',
       login: 'Iniciar sesión',
       dashboard: 'Panel',
+      toggleTheme: 'Cambiar tema',
     },
     header: {
       words: ['FRONTEND', 'DEVELOPER'],
@@ -79,6 +80,7 @@ const messages = {
       experience: 'Experience',
       login: 'Login',
       dashboard: 'Dashboard',
+      toggleTheme: 'Toggle theme',
     },
     header: {
       words: ['FRONTEND', 'DEVELOPER'],

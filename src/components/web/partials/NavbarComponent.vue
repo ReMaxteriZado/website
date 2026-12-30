@@ -3,10 +3,13 @@ import { computed, ref } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import ToggleSwitch from 'primevue/toggleswitch'
+import { useTheme } from '@/composables/useTheme'
 
 const store = useStore()
 const route = useRoute()
 const { t } = useI18n()
+const { isDark } = useTheme()
 
 const user = computed(() => store.state.user)
 const links = [
@@ -59,6 +62,18 @@ function toggleMenu() {
           {{ t(link.label) }}
         </RouterLink>
       </template>
+
+      <div class="theme-toggle flex align-items-center justify-content-center px-3">
+        <ToggleSwitch
+          v-model="isDark"
+          :aria-label="t('nav.toggleTheme')"
+          class="theme-switch hover-element"
+        >
+          <template #handle="{ checked }">
+            <i :class="['pi theme-switch-icon', checked ? 'pi-moon' : 'pi-sun']" />
+          </template>
+        </ToggleSwitch>
+      </div>
     </div>
   </nav>
 </template>
@@ -123,21 +138,40 @@ nav {
     height: 50px;
   }
 
+  .theme-toggle {
+    height: 50px;
+
+    .theme-switch {
+      --p-toggleswitch-width: 3rem;
+      --p-toggleswitch-height: 1.75rem;
+      --p-toggleswitch-handle-size: 1.25rem;
+
+      :deep(.p-toggleswitch-input) {
+        cursor: none;
+      }
+
+      .theme-switch-icon {
+        font-size: 0.75rem;
+      }
+    }
+  }
+
   @media (max-width: calc($md - 1px)) {
     top: unset;
     bottom: 0rem;
     left: 0rem;
     right: 0rem;
-    background-color: white;
+    background-color: var(--p-content-background, white);
     box-shadow: $box-shadow;
 
     .links {
       width: 100%;
     }
 
-    .link {
+    .link,
+    .theme-toggle {
       width: 100%;
-      background-color: white;
+      background-color: var(--p-content-background, white);
       text-align: center;
       position: relative;
 
@@ -148,7 +182,7 @@ nav {
           width: 1px;
           right: 0;
           height: 80%;
-          background-color: lightgray;
+          background-color: var(--p-content-border-color, lightgray);
         }
       }
     }
