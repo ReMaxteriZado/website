@@ -20,7 +20,6 @@ const { t, locale } = useI18n()
 const { isDark } = useTheme()
 
 const homeLocale = computed(() => route.params.locale || 'es')
-const navbarRef = ref(null)
 const linksTrackRef = ref(null)
 const isScrolled = ref(false)
 const linkElements = new Map()
@@ -39,29 +38,17 @@ const {
   centerElement,
 } = useHorizontalOverflow(linksTrackRef)
 
-let viewportRaf = null
+let scrollRaf = null
 
-/**
- * Calcula el borde inferior del viewport visual (`--navbar-vv-bottom`) para mantener la barra
- * móvil anclada por encima de las barras dinámicas del navegador y teclados virtuales en iOS/Android.
- */
-function updateViewportPosition() {
-  const navEl = navbarRef.value
-  if (!navEl) return
-
-  const visualViewport = window.visualViewport
-  const viewportBottom = visualViewport
-    ? Math.floor(visualViewport.offsetTop + visualViewport.height)
-    : window.innerHeight
-  navEl.style.setProperty('--navbar-vv-bottom', `${viewportBottom}px`)
+function updateScrolledState() {
   isScrolled.value = window.scrollY > 40
 }
 
-function scheduleViewportUpdate() {
-  if (viewportRaf !== null) return
-  viewportRaf = window.requestAnimationFrame(() => {
-    viewportRaf = null
-    updateViewportPosition()
+function scheduleScrollUpdate() {
+  if (scrollRaf !== null) return
+  scrollRaf = window.requestAnimationFrame(() => {
+    scrollRaf = null
+    updateScrolledState()
   })
 }
 
@@ -104,31 +91,24 @@ watch(locale, () => {
 
 onMounted(() => {
   nextTick(() => {
-    updateViewportPosition()
+    updateScrolledState()
     updateOverflow()
     centerElement(linkElements.get(activeHash.value))
   })
 
-  window.addEventListener('scroll', scheduleViewportUpdate, { passive: true })
-  window.addEventListener('resize', scheduleViewportUpdate, { passive: true })
-  window.visualViewport?.addEventListener('resize', scheduleViewportUpdate, { passive: true })
-  window.visualViewport?.addEventListener('scroll', scheduleViewportUpdate, { passive: true })
+  window.addEventListener('scroll', scheduleScrollUpdate, { passive: true })
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', scheduleViewportUpdate)
-  window.removeEventListener('resize', scheduleViewportUpdate)
-  window.visualViewport?.removeEventListener('resize', scheduleViewportUpdate)
-  window.visualViewport?.removeEventListener('scroll', scheduleViewportUpdate)
-  if (viewportRaf !== null) {
-    window.cancelAnimationFrame(viewportRaf)
+  window.removeEventListener('scroll', scheduleScrollUpdate)
+  if (scrollRaf !== null) {
+    window.cancelAnimationFrame(scrollRaf)
   }
 })
 </script>
 
 <template>
   <nav
-    ref="navbarRef"
     class="navbar flex align-items-center lg:justify-content-end"
     :class="{ 'is-dark': isDark, 'is-scrolled': isScrolled }"
   >
@@ -275,19 +255,13 @@ onBeforeUnmount(() => {
   }
 
   @media (max-width: calc($lg - 1px)) {
-    top: 0;
-    bottom: unset;
+    top: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     left: 0.75rem;
     right: 0.75rem;
     margin-inline: auto;
     box-sizing: border-box;
     overflow: hidden;
-    transform: translate3d(
-      0,
-      calc(var(--navbar-vv-bottom, 100dvh) - 100% - 1rem - env(safe-area-inset-bottom, 0px)),
-      0
-    );
-    will-change: transform;
     width: fit-content;
     max-width: calc(100% - 1.5rem);
     padding: 0.35rem 0.45rem;

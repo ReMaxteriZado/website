@@ -67,13 +67,16 @@ const milestoneYears = computed(() => {
 
 const timelineYears = computed(() => {
   const list = []
-  const span = Math.max(1, props.endYear - props.startYear)
+  const totalSteps = Math.max(1, props.totalSteps)
   for (let year = props.startYear; year <= props.endYear; year++) {
+    const monthsFromStart = (year - props.startYear) * 12
+    const percent = Math.min(100, (monthsFromStart / totalSteps) * 100)
     list.push({
       year,
-      percent: ((year - props.startYear) / span) * 100,
+      percent,
       isFirst: year === props.startYear,
       isLast: year === props.endYear,
+      isNearEnd: percent > 96,
       isMilestone: milestoneYears.value.has(year),
     })
   }
@@ -82,12 +85,17 @@ const timelineYears = computed(() => {
 
 const timelineTicks = computed(() => {
   const list = []
-  for (let i = 1; i < props.totalSteps; i++) {
+  const totalSteps = Math.max(1, props.totalSteps)
+  for (let i = 0; i <= totalSteps; i++) {
+    const monthIndex = i % 12
+    const isYear = monthIndex === 0
+    const isHalfYear = monthIndex === 6
     list.push({
       index: i,
-      percent: (i / props.totalSteps) * 100,
-      isYear: i % 12 === 0,
-      isQuarter: i % 3 === 0,
+      percent: (i / totalSteps) * 100,
+      type: isYear ? 'year' : isHalfYear ? 'half-year' : 'month',
+      isYear,
+      isHalfYear,
     })
   }
   return list
@@ -122,10 +130,11 @@ function measureTrackGeometry() {
   cachedTickCenters = tickRefs.value.map((el) => {
     if (!el) return null
     const rect = el.getBoundingClientRect()
+    const tickType = el.dataset.tickType
     return {
       el,
       centerX: rect.left + rect.width / 2,
-      baseHeight: el.dataset.year ? 22 : 10,
+      baseHeight: tickType === 'year' ? 24 : tickType === 'half-year' ? 14 : 8,
     }
   })
 }
@@ -213,6 +222,7 @@ onBeforeUnmount(() => {
         :class="{
           'is-first': item.isFirst,
           'is-last': item.isLast,
+          'is-near-end': item.isNearEnd,
           'is-milestone': item.isMilestone,
         }"
         :style="{ left: `${item.percent}%` }"
@@ -233,11 +243,11 @@ onBeforeUnmount(() => {
               if (el) tickRefs[index] = el
             }
           "
-          :data-year="tick.isYear ? 'true' : undefined"
+          :data-tick-type="tick.type"
           class="timeline-tick"
           :class="{
             'is-year': tick.isYear,
-            'is-quarter': tick.isQuarter,
+            'is-half-year': tick.isHalfYear,
           }"
           :style="{ left: `${tick.percent}%` }"
         ></span>
@@ -313,9 +323,12 @@ onBeforeUnmount(() => {
       }
 
       &.is-last {
-        transform: translateX(-100%);
         color: var(--exp-accent-current);
         font-weight: 600;
+      }
+
+      &.is-near-end {
+        transform: translateX(-100%);
       }
 
       &.is-milestone:not(.is-last) {
@@ -355,18 +368,29 @@ onBeforeUnmount(() => {
         position: absolute;
         top: 0;
         width: 1px;
-        height: 10px;
+        height: 8px;
         transform: translate(-50%, -50%);
-        background-color: color-mix(in srgb, $primary 55%, transparent);
+        background-color: color-mix(in srgb, $primary 42%, transparent);
         transition: height 0.15s ease;
 
+        &.is-half-year {
+          height: 14px;
+          background-color: color-mix(in srgb, $primary 55%, transparent);
+        }
+
         &.is-year {
-          height: 22px;
-          background-color: color-mix(in srgb, $primary 45%, transparent);
+          height: 24px;
+          background-color: color-mix(in srgb, $primary 70%, transparent);
         }
 
         @media (max-width: calc($md - 1px)) {
-          &:not(.is-quarter) {
+          &:not(.is-year):not(.is-half-year) {
+            display: none;
+          }
+        }
+
+        @media (max-width: calc($sm - 1px)) {
+          &:not(.is-year) {
             display: none;
           }
         }

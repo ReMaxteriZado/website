@@ -54,6 +54,10 @@ export function useBodyScrollLock(isLocked) {
     document.body.style.overscrollBehavior = ''
     document.body.style.paddingRight = ''
 
+    // Fuerza el recálculo de layout tras quitar `position: fixed` antes de restaurar el scroll
+    // para evitar que el compositor móvil desincronice el hit-testing de elementos fijos (`AppNavbar`).
+    void document.body.offsetHeight
+
     // Desactiva temporalmente `scroll-behavior: smooth` para restaurar la posición al instante sin animación visible
     const prevHtmlScrollBehavior = document.documentElement.style.scrollBehavior
     const prevBodyScrollBehavior = document.body.style.scrollBehavior

@@ -208,6 +208,7 @@ $detail-accent: #f26d6d;
 $detail-accent-hover: #f58282;
 
 .read-more {
+  display: none;
   position: fixed;
   inset: 0;
   height: 100%;
@@ -621,6 +622,7 @@ $detail-accent-hover: #f58282;
   }
 
   &.animate {
+    display: block;
     visibility: visible;
     pointer-events: auto;
 
