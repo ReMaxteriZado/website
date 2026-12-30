@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useStore } from 'vuex'
 import { useI18n } from 'vue-i18n'
 
@@ -7,6 +7,10 @@ import ParticlesAnimation from '@/components/web/home/header/ParticlesAnimation.
 
 const store = useStore()
 const { t } = useI18n()
+
+const detailBodyRef = ref(null)
+let isScrollLocked = false
+let savedScrollY = 0
 
 const readMore = computed(() => store.state.readMore)
 const items = computed(() => readMore.value?.items ?? [])
@@ -60,8 +64,59 @@ const experienceDuration = computed(() => {
   return parts.join(' ')
 })
 
-function closeReadMore() {
+function lockBodyScroll() {
+  if (isScrollLocked) return
+
+  savedScrollY = window.scrollY || document.documentElement.scrollTop || 0
+  const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
+
+  document.documentElement.style.overflow = 'hidden'
+  document.documentElement.style.overscrollBehavior = 'none'
+
+  document.body.style.position = 'fixed'
+  document.body.style.top = `-${savedScrollY}px`
+  document.body.style.left = '0'
+  document.body.style.right = '0'
+  document.body.style.width = '100%'
+  document.body.style.overflow = 'hidden'
+  document.body.style.overscrollBehavior = 'none'
+
+  if (scrollbarWidth > 0) {
+    document.body.style.paddingRight = `${scrollbarWidth}px`
+  }
+
+  isScrollLocked = true
+}
+
+function unlockBodyScroll() {
+  if (!isScrollLocked) return
+
+  const scrollYToRestore = savedScrollY
+
+  document.documentElement.style.overflow = ''
+  document.documentElement.style.overscrollBehavior = ''
+
+  document.body.style.position = ''
+  document.body.style.top = ''
+  document.body.style.left = ''
+  document.body.style.right = ''
+  document.body.style.width = ''
   document.body.style.overflow = ''
+  document.body.style.overscrollBehavior = ''
+  document.body.style.paddingRight = ''
+
+  const prevHtmlScrollBehavior = document.documentElement.style.scrollBehavior
+  const prevBodyScrollBehavior = document.body.style.scrollBehavior
+  document.documentElement.style.scrollBehavior = 'auto'
+  document.body.style.scrollBehavior = 'auto'
+  window.scrollTo(0, scrollYToRestore)
+  document.documentElement.style.scrollBehavior = prevHtmlScrollBehavior
+  document.body.style.scrollBehavior = prevBodyScrollBehavior
+
+  isScrollLocked = false
+}
+
+function closeReadMore() {
   store.commit('setReadMore', null)
 }
 
@@ -92,12 +147,29 @@ function onKeyDown(event) {
 }
 
 watch(
-  () => readMore.value,
-  (newValue) => {
-    document.body.style.overflow = newValue ? 'hidden' : ''
+  () => Boolean(readMore.value),
+  (isOpen) => {
+    if (isOpen) {
+      lockBodyScroll()
+      nextTick(() => {
+        if (detailBodyRef.value) {
+          detailBodyRef.value.scrollTop = 0
+        }
+      })
+    } else {
+      unlockBodyScroll()
+    }
   },
   { immediate: true },
 )
+
+watch(currentIndex, () => {
+  nextTick(() => {
+    if (detailBodyRef.value) {
+      detailBodyRef.value.scrollTop = 0
+    }
+  })
+})
 
 onMounted(() => {
   window.addEventListener('keydown', onKeyDown)
@@ -105,7 +177,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeyDown)
-  document.body.style.overflow = ''
+  unlockBodyScroll()
 })
 </script>
 
@@ -145,7 +217,7 @@ onUnmounted(() => {
         </div>
       </header>
 
-      <div class="detail-body">
+      <div ref="detailBodyRef" class="detail-body">
         <Transition name="detail-fade" mode="out-in">
           <div :key="`${readMore.section}-${currentIndex}`" class="detail-main">
             <div class="detail-logo-wrap">
@@ -232,9 +304,10 @@ $detail-accent-hover: #f58282;
 .read-more {
   position: fixed;
   inset: 0;
-  height: 100vh;
-  height: 100dvh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
   visibility: hidden;
   pointer-events: none;
   z-index: $read-more-z-index;
@@ -242,6 +315,7 @@ $detail-accent-hover: #f58282;
   .read-more-curtain {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     z-index: $read-more-z-index;
     pointer-events: none;
   }
@@ -273,6 +347,7 @@ $detail-accent-hover: #f58282;
   .read-more-particles {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     z-index: $read-more-z-index + 1;
     opacity: 0;
     pointer-events: none;
@@ -282,13 +357,20 @@ $detail-accent-hover: #f58282;
     position: relative;
     z-index: $read-more-z-index + 2;
     height: 100%;
+    max-width: min($container-max-width, 100%);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding-top: 2.25rem;
-    padding-bottom: 2rem;
+    padding-top: calc(2.25rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
     opacity: 0;
     color: #ffffff;
+
+    @media (max-width: calc($sm - 1px)) {
+      padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
   }
 
   .detail-header {
@@ -302,6 +384,7 @@ $detail-accent-hover: #f58282;
       display: inline-flex;
       align-items: center;
       gap: 0.6rem;
+      min-width: 0;
       padding: 0.45rem 1rem;
       border-radius: 999px;
       background-color: rgba(255, 255, 255, 0.035);
@@ -326,6 +409,7 @@ $detail-accent-hover: #f58282;
       display: inline-flex;
       align-items: center;
       gap: 0.85rem;
+      flex-shrink: 0;
 
       .esc-hint {
         font-family: $font-mono;
@@ -369,14 +453,29 @@ $detail-accent-hover: #f58282;
   .detail-body {
     flex: 1;
     display: flex;
-    align-items: center;
-    padding: 2rem 0;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 1.5rem;
+    padding: 1.25rem 0.5rem 2rem 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     min-height: 0;
+    box-sizing: border-box;
+
+    @media (max-width: calc($sm - 1px)) {
+      margin-top: 1.25rem;
+      padding: 1.25rem 0.65rem 1.75rem 0;
+    }
 
     .detail-main {
       width: 100%;
       max-width: 60rem;
+      min-width: 0;
+      margin: auto 0;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -449,6 +548,8 @@ $detail-accent-hover: #f58282;
 
     .detail-description {
       margin: 0;
+      max-width: 100%;
+      overflow-wrap: break-word;
       font-size: 1.075rem;
       line-height: 1.8;
       color: rgba(255, 255, 255, 0.78);
@@ -537,7 +638,9 @@ $detail-accent-hover: #f58282;
     flex-shrink: 0;
 
     @media (max-width: calc($sm - 1px)) {
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.85rem;
       padding-top: 1.15rem;
     }
 
@@ -621,7 +724,7 @@ $detail-accent-hover: #f58282;
       }
 
       to {
-        width: 100vw;
+        width: 100%;
       }
     }
 

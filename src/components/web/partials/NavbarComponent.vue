@@ -19,6 +19,7 @@ const links = [
 const homeLocale = computed(() => route.params.locale || 'es')
 const activeHash = ref(route.hash || '#header')
 
+const navbarRef = ref(null)
 const linksTrackRef = ref(null)
 const linkEls = new Map()
 const canScrollLeft = ref(false)
@@ -34,7 +35,25 @@ const maskClass = computed(() => {
 
 let resizeObserver = null
 let scrollRaf = null
+let viewportRaf = null
 let manualNavUntil = 0
+
+function updateViewportPosition() {
+  const navEl = navbarRef.value
+  if (!navEl) return
+
+  const vv = window.visualViewport
+  const viewportBottom = vv ? Math.floor(vv.offsetTop + vv.height) : window.innerHeight
+  navEl.style.setProperty('--navbar-vv-bottom', `${viewportBottom}px`)
+}
+
+function scheduleViewportUpdate() {
+  if (viewportRaf !== null) return
+  viewportRaf = window.requestAnimationFrame(() => {
+    viewportRaf = null
+    updateViewportPosition()
+  })
+}
 
 function setLinkRef(hash, el) {
   const domEl = el?.$el ?? el
@@ -108,6 +127,7 @@ function onWindowScroll() {
   scrollRaf = window.requestAnimationFrame(() => {
     scrollRaf = null
     updateActiveSectionFromScroll()
+    updateViewportPosition()
   })
 }
 
@@ -134,6 +154,7 @@ watch(locale, () => {
 
 onMounted(() => {
   nextTick(() => {
+    updateViewportPosition()
     updateScrollButtons()
     updateActiveSectionFromScroll()
     centerActiveLink(activeHash.value)
@@ -141,6 +162,9 @@ onMounted(() => {
 
   window.addEventListener('scroll', onWindowScroll, { passive: true })
   window.addEventListener('resize', updateScrollButtons, { passive: true })
+  window.addEventListener('resize', scheduleViewportUpdate, { passive: true })
+  window.visualViewport?.addEventListener('resize', scheduleViewportUpdate, { passive: true })
+  window.visualViewport?.addEventListener('scroll', scheduleViewportUpdate, { passive: true })
 
   if (typeof ResizeObserver !== 'undefined' && linksTrackRef.value) {
     resizeObserver = new ResizeObserver(() => {
@@ -153,17 +177,24 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onWindowScroll)
   window.removeEventListener('resize', updateScrollButtons)
+  window.removeEventListener('resize', scheduleViewportUpdate)
+  window.visualViewport?.removeEventListener('resize', scheduleViewportUpdate)
+  window.visualViewport?.removeEventListener('scroll', scheduleViewportUpdate)
   if (resizeObserver) {
     resizeObserver.disconnect()
   }
   if (scrollRaf !== null) {
     window.cancelAnimationFrame(scrollRaf)
   }
+  if (viewportRaf !== null) {
+    window.cancelAnimationFrame(viewportRaf)
+  }
 })
 </script>
 
 <template>
   <nav
+    ref="navbarRef"
     class="navbar flex align-items-center lg:justify-content-end"
     :class="{ 'is-dark': isDark }"
   >
@@ -270,11 +301,19 @@ onBeforeUnmount(() => {
   }
 
   @media (max-width: calc($lg - 1px)) {
-    top: unset;
-    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    right: unset;
-    transform: translateX(-50%);
+    top: 0;
+    bottom: unset;
+    left: 0.75rem;
+    right: 0.75rem;
+    margin-inline: auto;
+    box-sizing: border-box;
+    overflow: hidden;
+    transform: translate3d(
+      0,
+      calc(var(--navbar-vv-bottom, 100dvh) - 100% - 1rem - env(safe-area-inset-bottom, 0px)),
+      0
+    );
+    will-change: transform;
     width: fit-content;
     max-width: calc(100% - 1.5rem);
     padding: 0.35rem 0.45rem;

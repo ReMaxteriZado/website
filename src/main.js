@@ -29,8 +29,10 @@ import router from '@/router'
 import store from '@/store'
 import i18n from '@/i18n'
 import { initTheme } from '@/composables/useTheme'
+import { initButtonVibration } from '@/composables/useVibration'
 
 initTheme()
+initButtonVibration()
 
 const app = createApp(App)
 

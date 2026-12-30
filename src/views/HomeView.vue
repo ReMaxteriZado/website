@@ -56,6 +56,7 @@ watch(
 
 <style lang="scss" scoped>
 .page-shell {
+  position: relative;
   width: 100%;
   overflow-x: clip;
 }
