@@ -47,6 +47,7 @@ const experiences = computed(() => [
     role: t('experience.tcatik.role'),
     startDate: '2020-03-01',
     endDate: '2022-04-30',
+    isPresent: false,
     image: 'tcatik.png',
     description: t('experience.tcatik.description'),
   },
@@ -55,6 +56,7 @@ const experiences = computed(() => [
     role: t('experience.occam.role'),
     startDate: '2022-04-01',
     endDate: '2023-11-30',
+    isPresent: false,
     image: 'occam.png',
     description: t('experience.occam.description'),
   },
@@ -63,6 +65,7 @@ const experiences = computed(() => [
     role: t('experience.gesein.role'),
     startDate: '2023-12-01',
     endDate: t('experience.present'),
+    isPresent: true,
     image: 'gesein.png',
     description: t('experience.gesein.description'),
   },
@@ -83,8 +86,28 @@ function getHeightFromDistance(distance) {
 }
 
 let rafId = null
+let touchMediaQuery = null
 
-function onMouseMove(e) {
+function isTouchDevice() {
+  return touchMediaQuery?.matches ?? false
+}
+
+function resetBarHeights() {
+  if (rafId) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+
+  monthRefs.value.forEach((el) => {
+    const lineEl = el?.querySelector('.timeline-months-line')
+    if (lineEl) {
+      lineEl.style.height = ''
+    }
+  })
+}
+
+function onPointerMove(e) {
+  if (isTouchDevice() || e.pointerType !== 'mouse') return
   if (rafId) return
   rafId = requestAnimationFrame(() => {
     const cursorX = e.clientX
@@ -108,18 +131,30 @@ function onMouseMove(e) {
   })
 }
 
-function focusExperience(exp) {
-  const readMoreObject = {
-    label: exp.company,
-    image: exp.image,
-    description: `${exp.role} | ${exp.startDate} ${t('experience.to')} ${exp.endDate}
-      
-      ${exp.description}
-    `,
-    getImageUrl,
+function onTouchMediaChange(e) {
+  if (e.matches) {
+    resetBarHeights()
   }
+}
 
-  store.commit('setReadMore', readMoreObject)
+function focusExperience(exp) {
+  const currentIndex = experiences.value.findIndex((item) => item.company === exp.company)
+
+  store.commit('setReadMore', {
+    section: 'experience',
+    sectionTitle: t('home.experienceTitle'),
+    currentIndex: currentIndex >= 0 ? currentIndex : 0,
+    items: experiences.value.map((item) => ({
+      label: item.company,
+      subtitle: item.role,
+      startDate: item.startDate,
+      endDate: item.endDate,
+      isPresent: item.isPresent,
+      description: item.description,
+      image: item.image,
+      getImageUrl,
+    })),
+  })
 }
 
 function getImageUrl(imageName) {
@@ -128,7 +163,9 @@ function getImageUrl(imageName) {
 
 onMounted(() => {
   calculateTotalMonths()
-  window.addEventListener('mousemove', onMouseMove)
+  touchMediaQuery = window.matchMedia?.('(hover: none), (pointer: coarse)') ?? null
+  touchMediaQuery?.addEventListener('change', onTouchMediaChange)
+  window.addEventListener('pointermove', onPointerMove)
 
   let animationIn = false
   let animationOut = false
@@ -179,7 +216,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('mousemove', onMouseMove)
+  touchMediaQuery?.removeEventListener('change', onTouchMediaChange)
+  window.removeEventListener('pointermove', onPointerMove)
   if (rafId) cancelAnimationFrame(rafId)
 })
 </script>
@@ -206,6 +244,7 @@ onUnmounted(() => {
             :data-company="
               experienceByMonthIndex[n - 1] ? experienceByMonthIndex[n - 1].company : undefined
             "
+            :data-year="yearByMonthIndex[n - 1] || undefined"
             :ref="
               (el) => {
                 if (el) monthRefs[n - 1] = el
@@ -360,14 +399,9 @@ onUnmounted(() => {
         @media (max-width: calc($lg - 1px)) {
           display: none;
 
-          &:nth-child(6n + 1),
-          &[data-company] {
+          &[data-year],
+          &:nth-child(6n + 1) {
             display: block;
-          }
-
-          &[data-company] .timeline-months-line {
-            height: 1.75rem;
-            opacity: 0.85;
           }
         }
 
@@ -381,6 +415,13 @@ onUnmounted(() => {
           background-color: $primary;
           opacity: $main-opacity;
           transition: height 0.15s ease;
+        }
+
+        @media (hover: none), (pointer: coarse) {
+          &[data-year] .timeline-months-line {
+            height: 2rem;
+            opacity: 0.85;
+          }
         }
       }
 
@@ -404,6 +445,10 @@ onUnmounted(() => {
             color: $secondary;
             bottom: calc(100% + 0.75rem);
             transition: background-color 0.3s ease;
+
+            @media (hover: none), (pointer: coarse) {
+              bottom: calc(100% + 1.25rem);
+            }
 
             @media (max-width: calc($sm - 1px)) {
               font-size: 0.7rem;

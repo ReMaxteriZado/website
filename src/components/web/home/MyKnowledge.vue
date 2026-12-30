@@ -61,9 +61,18 @@ function getImageUrl(imageName, fromCropped = false) {
 }
 
 function openReadMore(skill) {
+  const currentIndex = skills.value.findIndex((item) => item.key === skill.key)
+
   store.commit('setReadMore', {
-    ...skill,
-    getImageUrl,
+    section: 'knowledge',
+    sectionTitle: t('home.knowledgeTitle'),
+    currentIndex: currentIndex >= 0 ? currentIndex : 0,
+    items: skills.value.map((item) => ({
+      label: item.label,
+      description: item.description,
+      image: item.image,
+      getImageUrl,
+    })),
   })
 }
 </script>
