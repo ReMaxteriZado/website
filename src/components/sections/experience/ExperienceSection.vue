@@ -182,30 +182,12 @@ function handleSelectExperience(index) {
       transform var(--motion-duration-fast) var(--motion-ease-out),
       background-color var(--motion-duration-fast) ease;
 
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background-color: $primary;
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform var(--motion-duration-base) var(--motion-ease-out);
-      pointer-events: none;
-    }
-
     @media (max-width: calc($sm - 1px)) {
       padding: 1.35rem 1.35rem;
     }
 
     &.is-current {
       border-color: var(--exp-card-border-current);
-
-      &::before {
-        background-color: var(--exp-accent-current);
-      }
 
       .card-top .card-dates,
       .card-footer .card-role {
@@ -216,15 +198,11 @@ function handleSelectExperience(index) {
     &:hover,
     &:focus-within,
     &.is-active {
-      border-color: color-mix(in srgb, $primary 55%, transparent);
+      border-color: $primary;
       transform: translateY(-2px);
 
-      &::before {
-        transform: scaleX(1);
-      }
-
       &.is-current {
-        border-color: color-mix(in srgb, var(--exp-accent-current) 65%, transparent);
+        border-color: var(--exp-accent-current);
       }
 
       .card-see-more i {

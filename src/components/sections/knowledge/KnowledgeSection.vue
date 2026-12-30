@@ -146,28 +146,9 @@ const skills = computed(() =>
       border-color var(--motion-duration-fast) ease,
       background-color var(--motion-duration-fast) ease;
 
-    // Línea superior de acento: evita desplazar el bounding box para mantener exacto el cursor magnético
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, $primary, color-mix(in srgb, $primary 35%, transparent));
-      transform: scaleX(0);
-      transform-origin: left center;
-      transition: transform var(--motion-duration-base) var(--motion-ease-out);
-      pointer-events: none;
-    }
-
     &:hover,
     &:focus-within {
-      border-color: color-mix(in srgb, $primary 45%, transparent);
-
-      &::before {
-        transform: scaleX(1);
-      }
+      border-color: $primary;
 
       .icon-badge {
         border-color: color-mix(in srgb, $primary 40%, transparent);
