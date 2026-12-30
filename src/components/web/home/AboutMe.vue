@@ -182,8 +182,10 @@ const knowledgeSection = [
     }
 
     .knowledge-title {
+      font-family: $font-display;
       font-size: 1.35rem;
       font-weight: 600;
+      letter-spacing: -0.01em;
       color: var(--p-text-color);
       margin: 0 0 0.85rem 0;
       line-height: 1.3;

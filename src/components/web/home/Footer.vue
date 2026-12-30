@@ -129,9 +129,11 @@ function changeLocale(locale) {
     padding: 0.25rem 0;
     background: transparent;
     color: var(--p-text-color);
-    font-family: inherit;
-    font-size: 0.9rem;
+    font-family: $font-mono;
+    font-size: 0.8rem;
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: none;
     transition: color 0.2s ease;
 
@@ -158,8 +160,8 @@ function changeLocale(locale) {
     padding: 0.25rem 0;
     color: var(--p-text-muted-color, rgba(0, 0, 0, 0.55));
     background: transparent;
-    font-family: inherit;
-    font-size: 0.85rem;
+    font-family: $font-mono;
+    font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -178,7 +180,8 @@ function changeLocale(locale) {
   .language-separator {
     color: var(--p-text-muted-color, rgba(0, 0, 0, 0.35));
     opacity: 0.5;
-    font-size: 0.85rem;
+    font-family: $font-mono;
+    font-size: 0.8rem;
     user-select: none;
   }
 

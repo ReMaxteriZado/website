@@ -27,8 +27,10 @@ function goLinkedin() {
     border-color 0.25s ease;
 
   h3 {
-    font-size: 1rem;
+    font-family: $font-mono;
+    font-size: 0.92rem;
     font-weight: 500;
+    letter-spacing: 0.04em;
     color: inherit;
   }
 

@@ -301,8 +301,10 @@ onUnmounted(() => {
     overflow: hidden;
 
     .title {
+      font-family: $font-display;
       font-size: 4rem;
-      font-weight: bold;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       z-index: 1;
       transition: color var(--title-animation-duration) ease-out;
 
@@ -434,8 +436,11 @@ onUnmounted(() => {
           position: absolute;
           left: 50%;
           white-space: nowrap;
-          font-size: 0.75rem;
+          font-family: $font-mono;
+          font-size: 0.74rem;
           font-weight: 600;
+          letter-spacing: 0.05em;
+          font-variant-numeric: tabular-nums;
           transform: translateX(-50%);
           padding: 0.25rem 0.5rem;
           border-radius: 0.25rem;

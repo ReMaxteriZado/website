@@ -42,8 +42,10 @@ defineProps({
 
   .title {
     margin: 0;
+    font-family: $font-display;
     font-size: 4rem;
-    font-weight: bold;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.1;
     color: var(--p-text-color);
     min-width: 0;

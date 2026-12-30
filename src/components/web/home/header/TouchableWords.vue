@@ -39,8 +39,10 @@ const words = computed(() => tm('header.words'))
   }
 
   .word {
+    font-family: $font-display;
     font-size: 5rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.05;
     color: white;
   }

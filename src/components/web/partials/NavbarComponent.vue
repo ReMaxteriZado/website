@@ -243,7 +243,11 @@ onBeforeUnmount(() => {
 
   .link {
     height: 50px;
-    font-size: 1.125rem;
+    font-family: $font-mono;
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--p-primary-color);
   }
 
@@ -368,9 +372,10 @@ onBeforeUnmount(() => {
       border-radius: 9999px;
       white-space: nowrap;
       flex-shrink: 0;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-family: $font-mono;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;

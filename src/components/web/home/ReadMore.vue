@@ -306,9 +306,11 @@ $detail-accent-hover: #f58282;
       background-color: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: rgba(255, 255, 255, 0.88);
-      font-size: 0.82rem;
+      font-family: $font-mono;
+      font-size: 0.74rem;
       font-weight: 500;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
 
       .section-pill-dot {
         width: 7px;
@@ -325,7 +327,7 @@ $detail-accent-hover: #f58282;
       gap: 0.85rem;
 
       .esc-hint {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family: $font-mono;
         font-size: 0.72rem;
         font-weight: 500;
         letter-spacing: 0.1em;
@@ -406,6 +408,7 @@ $detail-accent-hover: #f58282;
 
       .detail-subtitle {
         margin: 0;
+        font-family: $font-display;
         font-size: 1.25rem;
         font-weight: 700;
         color: #ffffff;
@@ -422,7 +425,7 @@ $detail-accent-hover: #f58282;
       }
 
       .detail-dates {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family: $font-mono;
         font-size: 0.85rem;
         color: $detail-accent;
         letter-spacing: 0.03em;
@@ -437,7 +440,7 @@ $detail-accent-hover: #f58282;
         border: 1px solid rgba(255, 255, 255, 0.14);
         background-color: rgba(255, 255, 255, 0.035);
         color: rgba(255, 255, 255, 0.72);
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family: $font-mono;
         font-size: 0.78rem;
         letter-spacing: 0.02em;
       }
@@ -477,7 +480,7 @@ $detail-accent-hover: #f58282;
         gap: 0.65rem;
         padding: 0.85rem 1.5rem;
         border-radius: 0.25rem;
-        font-family: inherit;
+        font-family: $font-display;
         font-size: 0.9rem;
         transition:
           background-color 0.2s ease,
@@ -541,7 +544,7 @@ $detail-accent-hover: #f58282;
       display: inline-flex;
       align-items: center;
       gap: 0.65rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: $font-mono;
       font-size: 0.78rem;
       letter-spacing: 0.09em;
       text-transform: uppercase;

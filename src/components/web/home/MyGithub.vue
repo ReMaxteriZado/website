@@ -194,14 +194,16 @@ onMounted(() => {
 
       .code-block-title {
         margin: 0 0 0.5rem 0;
-        font-size: 1.25rem;
+        font-family: $font-mono;
+        font-size: 1.15rem;
         font-weight: 600;
+        letter-spacing: -0.01em;
         line-height: 1.3;
         color: var(--p-text-color);
         overflow-wrap: anywhere;
 
         @media (max-width: calc($sm - 1px)) {
-          font-size: 1.1rem;
+          font-size: 1rem;
         }
       }
 
@@ -260,6 +262,11 @@ onMounted(() => {
         }
       }
 
+      .language {
+        font-family: $font-mono;
+        letter-spacing: 0.08em;
+      }
+
       :deep(pre) {
         border-radius: 0.5rem;
         margin: 0;
@@ -271,6 +278,7 @@ onMounted(() => {
 
         code {
           height: 20rem;
+          font-family: $font-mono;
 
           @media (max-width: calc($lg - 1px)) {
             padding: 0.65rem;

@@ -226,19 +226,22 @@ function openReadMore(skill) {
       }
 
       .card-number {
+        font-family: $font-mono;
         font-size: 0.8rem;
         font-weight: 500;
         font-variant-numeric: tabular-nums;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.06em;
         color: var(--p-text-muted-color, #9ca3af);
-        opacity: 0.7;
+        opacity: 0.75;
       }
     }
 
     .card-title {
       margin: 0 0 0.75rem 0;
+      font-family: $font-display;
       font-size: 1.25rem;
       font-weight: 600;
+      letter-spacing: -0.01em;
       line-height: 1.3;
       color: var(--p-text-color);
     }
@@ -259,9 +262,12 @@ function openReadMore(skill) {
       padding-top: 1.25rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      font-size: 0.825rem;
+      gap: 0.45rem;
+      font-family: $font-mono;
+      font-size: 0.76rem;
       font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: var(--p-text-muted-color, #6b7280);
       transition: color 0.25s ease;
 

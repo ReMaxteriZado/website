@@ -132,9 +132,9 @@ $rotating-size: 15px;
       position: absolute;
       width: 100%;
       height: 100%;
-      font-family: consolas;
+      font-family: $font-mono;
       color: white;
-      font-size: 17px;
+      font-size: 16px;
       transition: all 0.2s ease-out;
 
       :deep(span) {
